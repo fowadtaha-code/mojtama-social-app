@@ -417,8 +417,122 @@ const WexoHomeScreen: React.FC = () => {
     ? messagesByFriend[activeChatFriend.id] || []
     : [];
 
+  
+  // TANRA_V12_FEATURES
+  const [tanraProfileModal, setTanraProfileModal] = useState(false);
+  const [tanraFriendModal, setTanraFriendModal] = useState<any>(null);
+  const [tanraStatusesModal, setTanraStatusesModal] = useState(false);
+
+  const tanraMyFriends = (typeof friends !== 'undefined' && Array.isArray(friends))
+    ? friends.filter((item: any) => item?.status === 'friend')
+    : [];
+
+  const tanraDownloadedFriendMedia = (typeof posts !== 'undefined' && Array.isArray(posts))
+    ? posts.filter((item: any) => Boolean(item?.downloaded) && (item?.isFriendUpload === undefined || Boolean(item?.isFriendUpload)))
+    : [];
+
   return (
     <SafeAreaView style={styles.container}>
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#111318', borderBottomWidth: 1, borderBottomColor: '#232732' }}>
+        <TouchableOpacity
+          onPress={() => setTanraProfileModal(true)}
+          style={{ backgroundColor: '#2563eb', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 }}
+        >
+          <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 12 }}>
+            ملفي الشخصي وأصدقائي ({tanraMyFriends.length})
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setTanraStatusesModal(true)}
+          style={{ backgroundColor: '#059669', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 }}
+        >
+          <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 12 }}>
+            حالة الأصدقاء المحمّلة ({tanraDownloadedFriendMedia.length})
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => {
+            if (tanraMyFriends.length > 0) {
+              setTanraFriendModal(tanraMyFriends[0]);
+            } else {
+              Alert.alert('TANRA', 'لا يوجد أصدقاء متاحون حالياً لفتح ملفهم.');
+            }
+          }}
+          style={{ backgroundColor: '#374151', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 }}
+        >
+          <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 12 }}>فتح ملف صديق</Text>
+        </TouchableOpacity>
+      </View>
+
+      <Modal visible={tanraProfileModal} transparent animationType="fade" onRequestClose={() => setTanraProfileModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#161922', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#2a2f3d' }}>
+            <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>ملفي الشخصي — TANRA</Text>
+            <Text style={{ color: '#9ca3af', marginTop: 6 }}>عدد أصدقائي: {tanraMyFriends.length}</Text>
+            <ScrollView style={{ maxHeight: 200, marginTop: 10 }}>
+              {tanraMyFriends.map((fr: any, i: number) => (
+                <TouchableOpacity
+                  key={fr.id || i}
+                  onPress={() => { setTanraProfileModal(false); setTanraFriendModal(fr); }}
+                  style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#262b38' }}
+                >
+                  <Text style={{ color: '#fff', fontWeight: '600' }}>{fr.name}</Text>
+                  <Text style={{ color: '#9ca3af', fontSize: 12 }}>{fr.handle} • اضغط لفتح الملف</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+            <TouchableOpacity
+              onPress={() => setTanraProfileModal(false)}
+              style={{ marginTop: 12, backgroundColor: '#2563eb', padding: 10, borderRadius: 8, alignItems: 'center' }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700' }}>إغلاق</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={Boolean(tanraFriendModal)} transparent animationType="fade" onRequestClose={() => setTanraFriendModal(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#161922', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#2a2f3d' }}>
+            <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>{tanraFriendModal?.name || 'ملف الصديق'}</Text>
+            <Text style={{ color: '#9ca3af', marginTop: 4 }}>{tanraFriendModal?.handle}</Text>
+            <Text style={{ color: '#e5e7eb', marginTop: 8 }}>{tanraFriendModal?.bio}</Text>
+            <TouchableOpacity
+              onPress={() => setTanraFriendModal(null)}
+              style={{ marginTop: 14, backgroundColor: '#374151', padding: 10, borderRadius: 8, alignItems: 'center' }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700' }}>إغلاق ملف الصديق</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={tanraStatusesModal} transparent animationType="fade" onRequestClose={() => setTanraStatusesModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#161922', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#2a2f3d' }}>
+            <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700' }}>حالة الأصدقاء (الصور والفيديوهات المحمّلة)</Text>
+            <ScrollView style={{ maxHeight: 220, marginTop: 10 }}>
+              {tanraDownloadedFriendMedia.length > 0 ? tanraDownloadedFriendMedia.map((m: any, i: number) => (
+                <View key={m.id || i} style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#262b38' }}>
+                  <Text style={{ color: '#fff', fontWeight: '600' }}>{m.author || 'صديق'} • {m.type || 'وسائط'}</Text>
+                  <Text style={{ color: '#d1d5db', marginTop: 2 }}>{m.content || m.mediaUri || 'ملف محمّل'}</Text>
+                </View>
+              )) : (
+                <Text style={{ color: '#9ca3af', paddingVertical: 10 }}>لا توجد وسائط محمّلة لحالة الأصدقاء حالياً.</Text>
+              )}
+            </ScrollView>
+            <TouchableOpacity
+              onPress={() => setTanraStatusesModal(false)}
+              style={{ marginTop: 12, backgroundColor: '#059669', padding: 10, borderRadius: 8, alignItems: 'center' }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700' }}>إغلاق</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
       <StatusBar barStyle="light-content" backgroundColor="#0B0914" />
 
       <View style={styles.topHeader}>

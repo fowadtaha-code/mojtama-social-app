@@ -1,17 +1,19 @@
 {
   "expo": {
-    "name": "WEXO",
+    "name": "TANRA",
     "slug": "mojtama-social-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "android": {
       "package": "com.fowad123.mojtama",
-      "versionCode": 11
+      "versionCode": 12,
+      "icon": "./AFORA_app_icon_512x512.png"
     },
     "extra": {
       "eas": {
         "projectId": "ae4f274b-1a49-4a71-9956-70c489e824ff"
       }
-    }
+    },
+    "icon": "./AFORA_app_icon_512x512.png"
   }
 }
