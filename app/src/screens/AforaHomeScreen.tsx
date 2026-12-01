@@ -29,7 +29,7 @@ const INITIAL_FRIENDS: Friend[] = [
 
 const INITIAL_POSTS: Post[] = [
   { id: 'p1', author: 'أحمد الشمري', handle: '@ahmed_sh', timeAgo: 'منذ ساعتين', type: 'photos', content: 'أحياناً كل ما نحتاجه هو لحظة هدوء 💜', mediaUri: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900', downloaded: false, liked: false, likes: 12, comments: [] },
-  { id: 'p2', author: 'سارة المنصور', handle: '@sara_m', timeAgo: 'منذ 4 ساعات', type: 'posts', content: 'نعمل على تحسين تجربة الاستخدام في WEXO لتكون أسرع وأوضح للجميع.', downloaded: false, liked: false, likes: 8, comments: [] },
+  { id: 'p2', author: 'سارة المنصور', handle: '@sara_m', timeAgo: 'منذ 4 ساعات', type: 'posts', content: 'نعمل على تحسين تجربة الاستخدام في TANRA لتكون أسرع وأوضح للجميع.', downloaded: false, liked: false, likes: 8, comments: [] },
   { id: 'p3', author: 'خالد الحربي', handle: '@khaled_hrb', timeAgo: 'منذ 6 ساعات', type: 'videos', content: 'لقطات من جولة مسائية على الساحل.', mediaUri: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900', downloaded: false, liked: false, likes: 20, comments: [] },
 ];
 
@@ -59,7 +59,7 @@ export default function WexoHomeScreen() {
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
   const [commentDraft, setCommentDraft] = useState('');
   const [profileName, setProfileName] = useState('فؤاد طه');
-  const [profileHandle, setProfileHandle] = useState('@wexo_user');
+  const [profileHandle, setProfileHandle] = useState('@tanra_user');
   const [bio, setBio] = useState('أهلاً بكم في حسابي');
   const [city, setCity] = useState('الرياض');
   const [avatar, setAvatar] = useState('');
@@ -204,7 +204,7 @@ export default function WexoHomeScreen() {
           <Ionicons name="notifications-outline" size={23} color="#fff" />
           {requests.length > 0 && <View style={s.badge}><Text style={s.badgeText}>{requests.length}</Text></View>}
         </TouchableOpacity>
-        <View style={s.brand}><View style={s.brandMark}><Text style={s.brandMarkText}>W</Text></View><Text style={s.brandName}>WEXO</Text></View>
+        <View style={s.brand}><View style={s.brandMark}><Text style={s.brandMarkText}>T</Text></View><Text style={s.brandName}>TANRA</Text></View>
         <TouchableOpacity onPress={() => setTab('profile')}><Avatar uri={avatar} label={profileName} size={32} /></TouchableOpacity>
       </View>
 
@@ -268,7 +268,7 @@ export default function WexoHomeScreen() {
       </View>}
 
       {tab === 'profile' && <ScrollView contentContainerStyle={s.page}><View style={s.card}>
-        <View style={s.profileTop}><Avatar uri={avatar} label={profileName} size={82} /><Text style={s.profileName}>{profileName}</Text><Text style={s.handle}>{profileHandle}</Text><Text style={s.muted}>{bio}</Text><Text style={s.muted}>الأصدقاء: {friends.length} • المنشورات: {posts.filter(p => p.author === profileName).length}</Text></View>
+        <View style={s.profileTop}><Avatar uri={avatar} label={profileName} size={82} /><Text style={s.profileName}>{profileName}</Text><Text style={s.handle}>{profileHandle}</Text><Text style={s.muted}>{bio}</Text><Text style={s.muted}>المدينة: {city}</Text><Text style={s.muted}>الأصدقاء: {friends.length} • المنشورات: {posts.filter(p => p.author === profileName).length}</Text></View>
         <TouchableOpacity style={s.primaryBtn} onPress={() => setEditProfile(true)}><Text style={s.btnText}>تعديل الملف الشخصي</Text></TouchableOpacity>
         <TouchableOpacity style={s.secondaryBtn} onPress={pickAvatar}><Text style={s.btnText}>تغيير الصورة من الهاتف</Text></TouchableOpacity>
         <TouchableOpacity style={s.secondaryBtn} onPress={() => setSettings(true)}><Text style={s.btnText}>الإعدادات</Text></TouchableOpacity>

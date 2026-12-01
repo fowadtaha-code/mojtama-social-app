@@ -7,7 +7,7 @@
     "icon": "./AFORA_app_icon_512x512.png",
     "android": {
       "package": "com.fowad123.mojtama",
-      "versionCode": 15,
+      "versionCode": 16,
       "icon": "./AFORA_app_icon_512x512.png"
     },
     "extra": {
