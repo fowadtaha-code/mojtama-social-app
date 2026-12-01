@@ -119,7 +119,7 @@ const POSTS: PostItem[] = [
     handle: '@sara_m',
     timeAgo: 'منذ 4 س',
     type: 'posts',
-    content: 'نعمل على تحسين تجربة الاستخدام في WEXO لتكون أسرع وأوضح للجميع.',
+    content: 'نعمل على تحسين تجربة الاستخدام في TANRA لتكون أسرع وأوضح للجميع.',
     isFriendUpload: true,
   },
   {
@@ -137,7 +137,7 @@ const POSTS: PostItem[] = [
 
 const INITIAL_MESSAGES: Record<string, ChatMessage[]> = {
   '1': [
-    { id: 'm1', sender: 'them', text: 'هلا بك! كيف أمور تطبيق WEXO؟', time: '05:10 ص' },
+    { id: 'm1', sender: 'them', text: 'هلا بك! كيف أمور تطبيق TANRA؟', time: '05:10 ص' },
     { id: 'm2', sender: 'me', text: 'أهلاً أحمد، شغالين على تطوير المزايا خطوة بخطوة.', time: '05:12 ص' },
   ],
   '2': [
@@ -294,7 +294,7 @@ const WexoHomeScreen: React.FC = () => {
     const newPost: PostItem = {
       id: String(Date.now()),
       author: 'أنت',
-      handle: '@wexo_user',
+      handle: '@tanra_user',
       timeAgo: 'الآن',
       type: selectedMediaUri ? selectedMediaType : 'posts',
       content:
@@ -431,8 +431,359 @@ const WexoHomeScreen: React.FC = () => {
     ? posts.filter((item: any) => Boolean(item?.downloaded) && (item?.isFriendUpload === undefined || Boolean(item?.isFriendUpload)))
     : [];
 
+  
+  // TANRA_V13_ALL_IN_ONE
+  const [tanraFeedTab, setTanraFeedTab] = useState<'forYou' | 'following' | 'explore' | 'nearby'>('forYou');
+  const [tanraQuickPostText, setTanraQuickPostText] = useState('');
+  const [tanraStoryModal, setTanraStoryModal] = useState(false);
+  const [tanraActiveStatus, setTanraActiveStatus] = useState<any>(null);
+
+  const [tanraProfileModal, setTanraProfileModal] = useState(false);
+  const [tanraEditProfileModal, setTanraEditProfileModal] = useState(false);
+  const [tanraSettingsModal, setTanraSettingsModal] = useState(false);
+  const [tanraAvatarModal, setTanraAvatarModal] = useState(false);
+  const [tanraDarkThemeEnabled, setTanraDarkThemeEnabled] = useState(true);
+  const [tanraNotificationsEnabled, setTanraNotificationsEnabled] = useState(true);
+  const [tanraPrivateProfile, setTanraPrivateProfile] = useState(false);
+  const [tanraAvatarUri, setTanraAvatarUri] = useState('');
+  const [tanraAvatarDraft, setTanraAvatarDraft] = useState('');
+
+  const [tanraBio, setTanraBio] = useState('A 💍 ❤️');
+  const [tanraLocation, setTanraLocation] = useState('الخرطوم بحري');
+  const [tanraCity, setTanraCity] = useState('الرياض');
+  const [tanraBirthday, setTanraBirthday] = useState('٢٩ فبراير ١٩٩٦');
+
+  const [tanraSelectedFriend, setTanraSelectedFriend] = useState<any>(null);
+  const [tanraFriendTab, setTanraFriendTab] = useState<'all' | 'reels' | 'photos'>('all');
+  const [tanraFriendShowMore, setTanraFriendShowMore] = useState(false);
+  const [tanraFriendAdded, setTanraFriendAdded] = useState(false);
+  const [tanraFriendAllModal, setTanraFriendAllModal] = useState(false);
+  const [tanraFriendMsgModal, setTanraFriendMsgModal] = useState(false);
+  const [tanraFriendMsgDraft, setTanraFriendMsgDraft] = useState('');
+  const [tanraSelectedPostItem, setTanraSelectedPostItem] = useState<any>(null);
+
+  const tanraFriendsList = (typeof friends !== 'undefined' && Array.isArray(friends) && friends.length > 0)
+    ? friends.filter((item: any) => !item?.status || item?.status === 'friend')
+    : [
+        { id: 'f1', name: 'أحمد الشمري', handle: '@ahmed_tanra', bio: 'منشئ محتوى رقمي • TANRA', statusText: 'حالة جديدة: رحلة صباحية على TANRA', mediaType: 'صورة' },
+        { id: 'f2', name: 'خالد الحربي', handle: '@khaled_tanra', bio: 'منشئ محتوى رقمي • مقاطع ووسائط TANRA', statusText: 'حالة جديدة: مقطع فيديو محمّل على TANRA', mediaType: 'فيديو' },
+        { id: 'f3', name: 'سارة', handle: '@sara_tanra', bio: 'منشئة محتوى • TANRA', statusText: 'حالة جديدة: يوميات TANRA', mediaType: 'قصة' }
+      ];
+
+  const tanraMutualFriends = [
+    { id: 'm_f1', name: 'يزيد يوسف', mutual: '٤٠ صديقًا مشتركًا', handle: '@yazid_tanra', bio: 'صديق مشترك على TANRA' },
+    { id: 'm_f2', name: 'ناصف مرتضى', mutual: '٢٣ صديقًا مشتركًا', handle: '@nasef_tanra', bio: 'صديق مشترك على TANRA' },
+    { id: 'm_f3', name: 'مجاهد عيسي', mutual: '٣٢ صديقًا مشتركًا', handle: '@mujahid_tanra', bio: 'صديق مشترك على TANRA' },
+    { id: 'm_f4', name: 'مزوني عبدونتود', mutual: '٤٩ صديقًا مشتركًا', handle: '@muzoni_tanra', bio: 'صديقة مشتركة على TANRA' }
+  ];
+
   return (
     <SafeAreaView style={styles.container}>
+
+      <View style={{ backgroundColor: '#0b0d12', borderBottomWidth: 1, borderBottomColor: '#1f2430', paddingBottom: 8 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, gap: 14 }}>
+          {[
+            { key: 'forYou', label: 'لك' },
+            { key: 'following', label: 'أتابعه' },
+            { key: 'explore', label: 'استكشف' },
+            { key: 'nearby', label: 'بالقرب مني' },
+          ].map((tab: any) => {
+            const active = tanraFeedTab === tab.key;
+            return (
+              <TouchableOpacity key={tab.key} onPress={() => setTanraFeedTab(tab.key)} style={{ paddingBottom: 6, borderBottomWidth: 2, borderBottomColor: active ? '#ffffff' : 'transparent' }}>
+                <Text style={{ color: active ? '#ffffff' : '#9ca3af', fontWeight: active ? '700' : '500', fontSize: 13 }}>{tab.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 10, gap: 12 }}>
+          <TouchableOpacity onPress={() => setTanraStoryModal(true)} style={{ alignItems: 'center', width: 66 }}>
+            <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#1e293b', borderWidth: 2, borderColor: '#3b82f6', justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ color: '#fff', fontSize: 22, fontWeight: '700' }}>+</Text>
+            </View>
+            <Text numberOfLines={1} style={{ color: '#e5e7eb', fontSize: 11, marginTop: 4 }}>قصتي</Text>
+          </TouchableOpacity>
+
+          {tanraFriendsList.map((fr: any, idx: number) => (
+            <TouchableOpacity
+              key={fr.id || idx}
+              activeOpacity={0.75}
+              onPress={() => setTanraActiveStatus({ friend: fr, author: fr.name || 'صديق', type: fr.mediaType || 'حالة', text: fr.statusText || ('حالة ' + (fr.name || 'صديق') + ' على TANRA') })}
+              style={{ alignItems: 'center', width: 66 }}
+            >
+              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#171c28', borderWidth: 2, borderColor: idx % 2 === 0 ? '#10b981' : '#8b5cf6', justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{(fr.name || 'ص').charAt(0)}</Text>
+              </View>
+              <Text numberOfLines={1} style={{ color: '#d1d5db', fontSize: 11, marginTop: 4 }}>{fr.name}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        <View style={{ paddingHorizontal: 12, paddingTop: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#151922', padding: 8, borderRadius: 12, borderWidth: 1, borderColor: '#252b3b' }}>
+            <TextInput
+              value={tanraQuickPostText}
+              onChangeText={setTanraQuickPostText}
+              placeholder="بم تفكر؟ انشر شيئاً في TANRA..."
+              placeholderTextColor="#9ca3af"
+              style={{ flex: 1, color: '#ffffff', fontSize: 13, paddingVertical: 4, paddingHorizontal: 6 }}
+            />
+            <TouchableOpacity
+              onPress={() => {
+                Alert.alert('TANRA', tanraQuickPostText.trim() ? 'تم تجهيز منشورك في TANRA.' : 'اكتب منشوراً أولاً.');
+                setTanraQuickPostText('');
+              }}
+              style={{ backgroundColor: '#2563eb', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 9 }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>نشر</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+
+      <Modal visible={tanraStoryModal} transparent animationType="fade" onRequestClose={() => setTanraStoryModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#141821', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#272e3f' }}>
+            <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700' }}>إنشاء قصة جديدة في TANRA</Text>
+            <Text style={{ color: '#9ca3af', marginTop: 6 }}>اختر صورة أو مقطعاً أو نصاً لمشاركته كقصة لمدة 24 ساعة.</Text>
+            <TouchableOpacity onPress={() => setTanraStoryModal(false)} style={{ marginTop: 14, backgroundColor: '#2563eb', padding: 10, borderRadius: 8, alignItems: 'center' }}>
+              <Text style={{ color: '#fff', fontWeight: '700' }}>تم</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={Boolean(tanraActiveStatus)} transparent animationType="fade" onRequestClose={() => setTanraActiveStatus(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.82)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#141821', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#272e3f', gap: 10 }}>
+            <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700' }}>{tanraActiveStatus?.author || 'حالة صديق'} • {tanraActiveStatus?.type || 'حالة'}</Text>
+            <Text style={{ color: '#e5e7eb', fontSize: 14 }}>{tanraActiveStatus?.text || 'محتوى الحالة على TANRA'}</Text>
+            <TouchableOpacity onPress={() => setTanraActiveStatus(null)} style={{ marginTop: 6, backgroundColor: '#2563eb', padding: 10, borderRadius: 8, alignItems: 'center' }}>
+              <Text style={{ color: '#fff', fontWeight: '700' }}>إغلاق</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={tanraProfileModal} transparent animationType="slide" onRequestClose={() => setTanraProfileModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', padding: 14 }}>
+          <View style={{ backgroundColor: '#141821', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#272e3f' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              {tanraAvatarUri ? (
+                <Image source={{ uri: tanraAvatarUri }} style={{ width: 58, height: 58, borderRadius: 29, borderWidth: 2, borderColor: '#3b82f6' }} />
+              ) : (
+                <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: '#2563eb', justifyContent: 'center', alignItems: 'center' }}>
+                  <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800' }}>ف</Text>
+                </View>
+              )}
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#fff', fontSize: 18, fontWeight: '800' }}>فؤاد طه • TANRA</Text>
+                <Text style={{ color: '#9ca3af', fontSize: 12, marginTop: 2 }}>{tanraBio}</Text>
+              </View>
+            </View>
+
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+              <TouchableOpacity onPress={() => { setTanraAvatarDraft(tanraAvatarUri); setTanraProfileModal(false); setTanraAvatarModal(true); }} style={{ backgroundColor: '#2563eb', paddingVertical: 8, paddingHorizontal: 10, borderRadius: 9 }}>
+                <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>تغيير صورة الملف الشخصي</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { setTanraProfileModal(false); setTanraSettingsModal(true); }} style={{ backgroundColor: '#374151', paddingVertical: 8, paddingHorizontal: 10, borderRadius: 9 }}>
+                <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>الإعدادات</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { setTanraProfileModal(false); setTanraEditProfileModal(true); }} style={{ backgroundColor: '#1f2937', paddingVertical: 8, paddingHorizontal: 10, borderRadius: 9, borderWidth: 1, borderColor: '#374151' }}>
+                <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>تعديل التفاصيل</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ marginTop: 12, backgroundColor: '#0e1118', padding: 10, borderRadius: 10, gap: 4, borderWidth: 1, borderColor: '#1e2433' }}>
+              <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 13 }}>التفاصيل الشخصية</Text>
+              <Text style={{ color: '#9ca3af', fontSize: 12 }}>• {tanraLocation}</Text>
+              <Text style={{ color: '#9ca3af', fontSize: 12 }}>• {tanraCity}</Text>
+              <Text style={{ color: '#9ca3af', fontSize: 12 }}>• {tanraBirthday}</Text>
+            </View>
+
+            <TouchableOpacity onPress={() => setTanraProfileModal(false)} style={{ marginTop: 12, backgroundColor: '#374151', padding: 10, borderRadius: 10, alignItems: 'center' }}>
+              <Text style={{ color: '#fff', fontWeight: '700' }}>إغلاق</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={tanraAvatarModal} transparent animationType="fade" onRequestClose={() => setTanraAvatarModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#141821', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#272e3f', gap: 10 }}>
+            <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700' }}>تغيير صورة الملف الشخصي — TANRA</Text>
+            <TextInput value={tanraAvatarDraft} onChangeText={setTanraAvatarDraft} placeholder="https://example.com/avatar.png" placeholderTextColor="#9ca3af" style={{ backgroundColor: '#0e1118', color: '#fff', padding: 10, borderRadius: 8, borderWidth: 1, borderColor: '#252b3b' }} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TouchableOpacity onPress={() => { setTanraAvatarUri(tanraAvatarDraft.trim()); setTanraAvatarModal(false); setTanraProfileModal(true); }} style={{ flex: 1, backgroundColor: '#2563eb', padding: 10, borderRadius: 8, alignItems: 'center' }}>
+                <Text style={{ color: '#fff', fontWeight: '700' }}>حفظ الصورة</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { setTanraAvatarModal(false); setTanraProfileModal(true); }} style={{ flex: 1, backgroundColor: '#374151', padding: 10, borderRadius: 8, alignItems: 'center' }}>
+                <Text style={{ color: '#fff', fontWeight: '700' }}>رجوع</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={tanraSettingsModal} transparent animationType="fade" onRequestClose={() => setTanraSettingsModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#141821', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#272e3f', gap: 10 }}>
+            <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700' }}>إعدادات الحساب — TANRA</Text>
+            <TouchableOpacity onPress={() => setTanraDarkThemeEnabled(!tanraDarkThemeEnabled)} style={{ flexDirection: 'row', justifyContent: 'space-between', backgroundColor: '#0e1118', padding: 10, borderRadius: 8 }}>
+              <Text style={{ color: '#fff', fontSize: 13 }}>الوضع الداكن</Text>
+              <Text style={{ color: '#38bdf8', fontWeight: '700' }}>{tanraDarkThemeEnabled ? 'مفعّل' : 'متوقف'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setTanraNotificationsEnabled(!tanraNotificationsEnabled)} style={{ flexDirection: 'row', justifyContent: 'space-between', backgroundColor: '#0e1118', padding: 10, borderRadius: 8 }}>
+              <Text style={{ color: '#fff', fontSize: 13 }}>إشعارات الأصدقاء والرسائل</Text>
+              <Text style={{ color: '#34d399', fontWeight: '700' }}>{tanraNotificationsEnabled ? 'مفعّل' : 'متوقف'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setTanraPrivateProfile(!tanraPrivateProfile)} style={{ flexDirection: 'row', justifyContent: 'space-between', backgroundColor: '#0e1118', padding: 10, borderRadius: 8 }}>
+              <Text style={{ color: '#fff', fontSize: 13 }}>خصوصية الملف الشخصي</Text>
+              <Text style={{ color: '#fbbf24', fontWeight: '700' }}>{tanraPrivateProfile ? 'خاص' : 'عام'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => { setTanraSettingsModal(false); setTanraProfileModal(true); }} style={{ backgroundColor: '#2563eb', padding: 10, borderRadius: 8, alignItems: 'center', marginTop: 4 }}>
+              <Text style={{ color: '#fff', fontWeight: '700' }}>حفظ والعودة</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={tanraEditProfileModal} transparent animationType="fade" onRequestClose={() => setTanraEditProfileModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#141821', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#272e3f', gap: 8 }}>
+            <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700' }}>تعديل التفاصيل الشخصية — TANRA</Text>
+            <TextInput value={tanraBio} onChangeText={setTanraBio} placeholder="النبذة" placeholderTextColor="#9ca3af" style={{ backgroundColor: '#0e1118', color: '#fff', padding: 8, borderRadius: 8 }} />
+            <TextInput value={tanraLocation} onChangeText={setTanraLocation} placeholder="الموقع" placeholderTextColor="#9ca3af" style={{ backgroundColor: '#0e1118', color: '#fff', padding: 8, borderRadius: 8 }} />
+            <TextInput value={tanraCity} onChangeText={setTanraCity} placeholder="المدينة" placeholderTextColor="#9ca3af" style={{ backgroundColor: '#0e1118', color: '#fff', padding: 8, borderRadius: 8 }} />
+            <TextInput value={tanraBirthday} onChangeText={setTanraBirthday} placeholder="تاريخ الميلاد" placeholderTextColor="#9ca3af" style={{ backgroundColor: '#0e1118', color: '#fff', padding: 8, borderRadius: 8 }} />
+            <TouchableOpacity onPress={() => { setTanraEditProfileModal(false); setTanraProfileModal(true); }} style={{ backgroundColor: '#2563eb', padding: 10, borderRadius: 8, alignItems: 'center', marginTop: 4 }}>
+              <Text style={{ color: '#fff', fontWeight: '700' }}>حفظ التعديلات</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={Boolean(tanraSelectedFriend)} transparent animationType="slide" onRequestClose={() => { setTanraSelectedFriend(null); setTanraFriendShowMore(false); setTanraFriendTab('all'); }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.84)', justifyContent: 'center', padding: 12 }}>
+          <View style={{ maxHeight: '90%', backgroundColor: '#12161f', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#262e3d' }}>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <TouchableOpacity onPress={() => { setTanraSelectedFriend(null); setTanraFriendShowMore(false); setTanraFriendTab('all'); }} style={{ backgroundColor: '#1e2534', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }}>
+                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>رجوع</Text>
+                </TouchableOpacity>
+                <Text style={{ color: '#9ca3af', fontSize: 12, fontWeight: '700' }}>TANRA • الملف الشخصي</Text>
+              </View>
+              <Text style={{ color: '#ffffff', fontSize: 20, fontWeight: '800' }}>{tanraSelectedFriend?.name || 'صديق TANRA'}</Text>
+              <Text style={{ color: '#9ca3af', fontSize: 12, marginTop: 2 }}>المتابعون ٤,٢ ألف • يتابع ٢,٢ ألف</Text>
+              <Text style={{ color: '#e5e7eb', fontSize: 13, marginTop: 6 }}>{tanraSelectedFriend?.bio || 'منشئ محتوى رقمي • TANRA'}</Text>
+              {tanraFriendShowMore && <Text style={{ color: '#cbd5e1', fontSize: 12, marginTop: 4 }}>الحساب: {tanraSelectedFriend?.handle || '@tanra_friend'} • نشط على TANRA</Text>}
+              <TouchableOpacity onPress={() => setTanraFriendShowMore(!tanraFriendShowMore)} style={{ alignSelf: 'flex-start', marginTop: 4 }}>
+                <Text style={{ color: '#60a5fa', fontSize: 12, fontWeight: '700' }}>{tanraFriendShowMore ? 'عرض أقل' : '... عرض المزيد'}</Text>
+              </TouchableOpacity>
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+                <TouchableOpacity onPress={() => setTanraFriendAdded(!tanraFriendAdded)} style={{ flex: 1, backgroundColor: tanraFriendAdded ? '#059669' : '#2563eb', paddingVertical: 10, borderRadius: 10, alignItems: 'center' }}>
+                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>{tanraFriendAdded ? 'تمت الإضافة' : '+ إضافة صديق'}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setTanraFriendMsgModal(true)} style={{ flex: 1, backgroundColor: '#232a3a', paddingVertical: 10, borderRadius: 10, alignItems: 'center' }}>
+                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>مراسلة</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 14, borderBottomWidth: 1, borderBottomColor: '#212836', paddingBottom: 8 }}>
+                {[{ key: 'all', label: 'الكل' }, { key: 'reels', label: 'ريلز' }, { key: 'photos', label: 'الصور' }].map((t: any) => {
+                  const selected = tanraFriendTab === t.key;
+                  return (
+                    <TouchableOpacity key={t.key} onPress={() => setTanraFriendTab(t.key)} style={{ backgroundColor: selected ? '#2563eb' : '#191f2c', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16 }}>
+                      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>{t.label}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+              <View style={{ marginTop: 12, backgroundColor: '#0c0f16', padding: 12, borderRadius: 12, gap: 6, borderWidth: 1, borderColor: '#1d2433' }}>
+                <Text style={{ color: '#ffffff', fontWeight: '800', fontSize: 14 }}>التفاصيل الشخصية</Text>
+                <TouchableOpacity onPress={() => Alert.alert('التفاصيل الشخصية', 'الحالة الاجتماعية: في علاقة مفتوحة')}>
+                  <Text style={{ color: '#d1d5db', fontSize: 12 }}>♡ في علاقة مفتوحة</Text>
+                </TouchableOpacity>
+                <Text style={{ color: '#ffffff', fontWeight: '800', fontSize: 14, marginTop: 6 }}>معلومات الاتصال</Text>
+                <TouchableOpacity onPress={() => Alert.alert('معلومات الاتصال', tanraSelectedFriend?.handle || '@tanra_friend')}>
+                  <Text style={{ color: '#60a5fa', fontSize: 13, fontWeight: '600' }}>@ {tanraSelectedFriend?.handle || 'tanra_friend'}</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={{ marginTop: 14 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <Text style={{ color: '#ffffff', fontWeight: '800', fontSize: 15 }}>الأصدقاء</Text>
+                  <TouchableOpacity onPress={() => setTanraFriendAllModal(true)}>
+                    <Text style={{ color: '#60a5fa', fontWeight: '700', fontSize: 12 }}>عرض الكل</Text>
+                  </TouchableOpacity>
+                </View>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 }}>
+                  {tanraMutualFriends.map((mf) => (
+                    <TouchableOpacity key={mf.id} onPress={() => setTanraSelectedFriend(mf)} style={{ width: '48%', backgroundColor: '#171c28', padding: 10, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#242c3d' }}>
+                      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#2563eb', justifyContent: 'center', alignItems: 'center', marginBottom: 6 }}>
+                        <Text style={{ color: '#fff', fontWeight: '800', fontSize: 18 }}>{mf.name.charAt(0)}</Text>
+                      </View>
+                      <Text numberOfLines={1} style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>{mf.name}</Text>
+                      <Text numberOfLines={1} style={{ color: '#9ca3af', fontSize: 10, marginTop: 2 }}>{mf.mutual}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+              <View style={{ marginTop: 16, gap: 8 }}>
+                <Text style={{ color: '#ffffff', fontWeight: '800', fontSize: 15 }}>كل المنشورات</Text>
+                {[{ id: 'p1', kind: 'photos', title: 'صورة جديدة من يوميات الصديق', body: 'مشاركة صورة حصرية على TANRA.' }, { id: 'p2', kind: 'reels', title: 'مقطع ريلز قصير', body: 'فيديو ريلز منشور في حساب الصديق.' }]
+                  .filter((item) => tanraFriendTab === 'all' || item.kind === tanraFriendTab)
+                  .map((post) => (
+                    <TouchableOpacity key={post.id} onPress={() => setTanraSelectedPostItem(post)} style={{ backgroundColor: '#171c28', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#242c3d' }}>
+                      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>{post.title}</Text>
+                      <Text style={{ color: '#9ca3af', fontSize: 12, marginTop: 4 }}>{post.body}</Text>
+                    </TouchableOpacity>
+                  ))}
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={tanraFriendAllModal} transparent animationType="fade" onRequestClose={() => setTanraFriendAllModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#141821', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#272e3f' }}>
+            <Text style={{ color: '#fff', fontSize: 17, fontWeight: '800', marginBottom: 10 }}>جميع الأصدقاء</Text>
+            {tanraMutualFriends.map((mf) => (
+              <TouchableOpacity key={mf.id} onPress={() => { setTanraFriendAllModal(false); setTanraSelectedFriend(mf); }} style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#222836' }}>
+                <Text style={{ color: '#fff', fontWeight: '700' }}>{mf.name}</Text>
+                <Text style={{ color: '#9ca3af', fontSize: 12 }}>{mf.mutual}</Text>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity onPress={() => setTanraFriendAllModal(false)} style={{ marginTop: 12, backgroundColor: '#2563eb', padding: 10, borderRadius: 8, alignItems: 'center' }}>
+              <Text style={{ color: '#fff', fontWeight: '700' }}>إغلاق</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={tanraFriendMsgModal} transparent animationType="fade" onRequestClose={() => setTanraFriendMsgModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#141821', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#272e3f', gap: 10 }}>
+            <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700' }}>مراسلة {tanraSelectedFriend?.name || 'الصديق'}</Text>
+            <TextInput value={tanraFriendMsgDraft} onChangeText={setTanraFriendMsgDraft} placeholder="اكتب رسالتك هنا..." placeholderTextColor="#9ca3af" style={{ backgroundColor: '#0d1017', color: '#fff', padding: 10, borderRadius: 8, borderWidth: 1, borderColor: '#252b3b' }} />
+            <TouchableOpacity onPress={() => { Alert.alert('TANRA', tanraFriendMsgDraft.trim() ? 'تم إرسال رسالتك.' : 'اكتب رسالة أولاً.'); setTanraFriendMsgDraft(''); setTanraFriendMsgModal(false); }} style={{ backgroundColor: '#2563eb', padding: 10, borderRadius: 8, alignItems: 'center' }}>
+              <Text style={{ color: '#fff', fontWeight: '700' }}>إرسال</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={Boolean(tanraSelectedPostItem)} transparent animationType="fade" onRequestClose={() => setTanraSelectedPostItem(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#141821', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#272e3f', gap: 8 }}>
+            <Text style={{ color: '#fff', fontSize: 17, fontWeight: '800' }}>{tanraSelectedPostItem?.title || 'منشور'}</Text>
+            <Text style={{ color: '#d1d5db', fontSize: 13 }}>{tanraSelectedPostItem?.body || ''}</Text>
+            <TouchableOpacity onPress={() => setTanraSelectedPostItem(null)} style={{ marginTop: 10, backgroundColor: '#2563eb', padding: 10, borderRadius: 8, alignItems: 'center' }}>
+              <Text style={{ color: '#fff', fontWeight: '700' }}>إغلاق</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#111318', borderBottomWidth: 1, borderBottomColor: '#232732' }}>
         <TouchableOpacity
@@ -554,9 +905,9 @@ const WexoHomeScreen: React.FC = () => {
 
         <View style={styles.brandCenter}>
           <View style={styles.brandBadge}>
-            <Text style={styles.brandBadgeLetter}>W</Text>
+            <Text style={styles.brandBadgeLetter}>T</Text>
           </View>
-          <Text style={styles.brandTitle}>WEXO</Text>
+          <Text style={styles.brandTitle}>TANRA</Text>
         </View>
 
         <TouchableOpacity
@@ -1110,8 +1461,8 @@ const WexoHomeScreen: React.FC = () => {
               <View style={styles.profileBigAvatar}>
                 <Text style={styles.profileBigAvatarText}>م</Text>
               </View>
-              <Text style={styles.profileName}>حسابي في WEXO</Text>
-              <Text style={styles.profileHandle}>@wexo_user</Text>
+              <Text style={styles.profileName}>حسابي في TANRA</Text>
+              <Text style={styles.profileHandle}>@tanra_user</Text>
               <Text style={styles.profileStats}>
                 الأصدقاء: {friendsList.length} • المحملات: {downloadedMediaItems.length}
               </Text>
