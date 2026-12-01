@@ -478,69 +478,6 @@ const WexoHomeScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-
-      <View style={{ backgroundColor: '#0b0d12', borderBottomWidth: 1, borderBottomColor: '#1f2430', paddingBottom: 8 }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, gap: 14 }}>
-          {[
-            { key: 'forYou', label: 'لك' },
-            { key: 'following', label: 'أتابعه' },
-            { key: 'explore', label: 'استكشف' },
-            { key: 'nearby', label: 'بالقرب مني' },
-          ].map((tab: any) => {
-            const active = tanraFeedTab === tab.key;
-            return (
-              <TouchableOpacity key={tab.key} onPress={() => setTanraFeedTab(tab.key)} style={{ paddingBottom: 6, borderBottomWidth: 2, borderBottomColor: active ? '#ffffff' : 'transparent' }}>
-                <Text style={{ color: active ? '#ffffff' : '#9ca3af', fontWeight: active ? '700' : '500', fontSize: 13 }}>{tab.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 10, gap: 12 }}>
-          <TouchableOpacity onPress={() => setTanraStoryModal(true)} style={{ alignItems: 'center', width: 66 }}>
-            <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#1e293b', borderWidth: 2, borderColor: '#3b82f6', justifyContent: 'center', alignItems: 'center' }}>
-              <Text style={{ color: '#fff', fontSize: 22, fontWeight: '700' }}>+</Text>
-            </View>
-            <Text numberOfLines={1} style={{ color: '#e5e7eb', fontSize: 11, marginTop: 4 }}>قصتي</Text>
-          </TouchableOpacity>
-
-          {tanraFriendsList.map((fr: any, idx: number) => (
-            <TouchableOpacity
-              key={fr.id || idx}
-              activeOpacity={0.75}
-              onPress={() => setTanraActiveStatus({ friend: fr, author: fr.name || 'صديق', type: fr.mediaType || 'حالة', text: fr.statusText || ('حالة ' + (fr.name || 'صديق') + ' على TANRA') })}
-              style={{ alignItems: 'center', width: 66 }}
-            >
-              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#171c28', borderWidth: 2, borderColor: idx % 2 === 0 ? '#10b981' : '#8b5cf6', justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{(fr.name || 'ص').charAt(0)}</Text>
-              </View>
-              <Text numberOfLines={1} style={{ color: '#d1d5db', fontSize: 11, marginTop: 4 }}>{fr.name}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        <View style={{ paddingHorizontal: 12, paddingTop: 10 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#151922', padding: 8, borderRadius: 12, borderWidth: 1, borderColor: '#252b3b' }}>
-            <TextInput
-              value={tanraQuickPostText}
-              onChangeText={setTanraQuickPostText}
-              placeholder="بم تفكر؟ انشر شيئاً في TANRA..."
-              placeholderTextColor="#9ca3af"
-              style={{ flex: 1, color: '#ffffff', fontSize: 13, paddingVertical: 4, paddingHorizontal: 6 }}
-            />
-            <TouchableOpacity
-              onPress={() => {
-                Alert.alert('TANRA', tanraQuickPostText.trim() ? 'تم تجهيز منشورك في TANRA.' : 'اكتب منشوراً أولاً.');
-                setTanraQuickPostText('');
-              }}
-              style={{ backgroundColor: '#2563eb', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 9 }}
-            >
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>نشر</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-
       <Modal visible={tanraStoryModal} transparent animationType="fade" onRequestClose={() => setTanraStoryModal(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', padding: 16 }}>
           <View style={{ backgroundColor: '#141821', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#272e3f' }}>
