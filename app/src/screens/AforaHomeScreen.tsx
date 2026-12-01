@@ -438,7 +438,6 @@ const WexoHomeScreen: React.FC = () => {
   const [tanraStoryModal, setTanraStoryModal] = useState(false);
   const [tanraActiveStatus, setTanraActiveStatus] = useState<any>(null);
 
-  const [tanraProfileModal, setTanraProfileModal] = useState(false);
   const [tanraEditProfileModal, setTanraEditProfileModal] = useState(false);
   const [tanraSettingsModal, setTanraSettingsModal] = useState(false);
   const [tanraAvatarModal, setTanraAvatarModal] = useState(false);
