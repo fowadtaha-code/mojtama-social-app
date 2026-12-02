@@ -1,0 +1,17 @@
+import { initializeApp, getApp, getApps } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
+
+const firebaseConfig = {
+  apiKey: "ضع_API_KEY_هنا",
+  authDomain: "tanra-6b6b5.firebaseapp.com",
+  projectId: "tanra-6b6b5",
+  storageBucket: "tanra-6b6b5.firebasestorage.app",
+  messagingSenderId: "291428133977",
+  appId: "1:291428133977:web:97966bd1c197841700d548",
+};
+
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+
+export const auth = getAuth(app);
+export const db = getFirestore(app);
