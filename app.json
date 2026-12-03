@@ -5,15 +5,20 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./AFORA_app_icon_512x512.png",
+    "splash": {
+      "backgroundColor": "#090612",
+      "resizeMode": "contain"
+    },
     "android": {
       "package": "com.fowad123.mojtama",
-      "versionCode": 13,
+      "versionCode": 16,
       "icon": "./AFORA_app_icon_512x512.png"
     },
     "extra": {
       "eas": {
         "projectId": "ae4f274b-1a49-4a71-9956-70c489e824ff"
       }
-    }
+    },
+    "owner": "fowad123"
   }
 }

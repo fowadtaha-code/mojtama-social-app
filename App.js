@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-import WexoHomeScreen from './app/src/screens/AforaHomeScreen';
   SafeAreaView,
   StyleSheet,
   Text,
@@ -11,6 +10,7 @@ import WexoHomeScreen from './app/src/screens/AforaHomeScreen';
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import WexoHomeScreen from './app/src/screens/AforaHomeScreen';
 import { StatusBar } from 'expo-status-bar';
 
 const INITIAL_FRIENDS = [
@@ -233,8 +233,7 @@ export default function App() {
     );
   }
 
-  return <WexoHomeScreen />;
-  /* legacy:
+  /* legacy: */
 return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="light" />
