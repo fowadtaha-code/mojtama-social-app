@@ -196,7 +196,7 @@ export default function App() {
   const card = (p) => (
     <View key={p.id} style={s.card}>
       <View style={s.rowBetween}>
-        <View style={s.row}><View style={s.miniAv}><Text style={s.boldW}>{p.avatar}</Text></View><View><TouchableOpacity onPress={() => openPersonProfile(p.author, setViewedUser, typeof posts !== 'undefined' ? posts : [])}><Text style={s.boldW}>{p.author}</Text></TouchableOpacity><Text style={s.muted}>{p.handle}</Text></View></View>
+        <View style={s.row}><View style={s.miniAv}><Text style={s.boldW}>{p.avatar}</Text></View><View><TouchableOpacity onPress={() => openPersonProfile(p.author, setViewedUser, typeof posts !== 'undefined' ? posts : [])}><TouchableOpacity onPress={() => openPersonProfile(p.author, setViewedUser, typeof posts !== 'undefined' ? posts : [])}><Text style={s.boldW}>{p.author}</Text></TouchableOpacity></TouchableOpacity><Text style={s.muted}>{p.handle}</Text></View></View>
         <Ionicons name="ellipsis-horizontal" size={18} color="#a1a1aa" />
       </View>
       <Text style={s.bodyTxt}>{p.text}</Text>
