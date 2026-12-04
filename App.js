@@ -256,7 +256,10 @@ export default function App() {
               <View style={s.card}>
                 <View style={s.row}><View style={s.miniAv}><Text style={s.boldW}>{name[0]}</Text></View><TextInput style={s.input} placeholder="بم تفكر الآن؟" placeholderTextColor="#71717a" value={text} onChangeText={setText} /></View>
                 <View style={[s.rowBetween, s.mt8]}>
-                  <TouchableOpacity style={s.pubBtn} onPress={addPost}><Text style={s.boldW}>نشر</Text></TouchableOpacity>
+                              <TouchableOpacity style={[s.chip, { backgroundColor: '#dc2626', marginRight: 6 }]} onPress={() => { setLiveModal({ host: (typeof name !== 'undefined' && name) ? name : 'أنا', title: 'بث مباشر جديد على TANRA', viewers: '1', isOwn: true }); setLiveMsg(''); }}>
+              <Text style={s.capW}>بث مباشر</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={s.pubBtn} onPress={addPost}><Text style={s.boldW}>نشر</Text></TouchableOpacity>
                   <View style={s.row}><TouchableOpacity style={[s.chip, mediaType === 'video' && s.chipOn]} onPress={() => setMediaType(mediaType === 'video' ? 'post' : 'video')}><Text style={s.capW}>فيديو</Text></TouchableOpacity><TouchableOpacity style={[s.chip, mediaType === 'image' && s.chipOn]} onPress={() => setMediaType(mediaType === 'image' ? 'post' : 'image')}><Text style={s.capW}>صورة</Text></TouchableOpacity></View>
                 </View>
               </View>
