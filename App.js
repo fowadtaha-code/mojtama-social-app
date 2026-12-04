@@ -56,6 +56,9 @@ export default function App() {
   const [dName, setDName] = useState('فؤاد');
   const [dBio, setDBio] = useState('أهلاً بك في ملفي على TANRA • محتوى اجتماعي وتقني.');
   const [story, setStory] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [noteModal, setNoteModal] = useState(null);
 
   const savedList = useMemo(() => posts.filter((p) => p.saved), [posts]);
   const shownPosts = useMemo(() => {
@@ -302,7 +305,7 @@ export default function App() {
           {tab === 'profile' && (
             <>
               <View style={s.rowBetween}>
-                <TouchableOpacity style={s.iconBtn} onPress={() => requireAuth(() => { setDName(name); setDBio(bio); setEditOpen(true); })}><Ionicons name="menu" size={20} color="#fff" /></TouchableOpacity>
+                <TouchableOpacity style={s.iconBtn} onPress={() => setMenuOpen(true)}><Ionicons name="menu" size={20} color="#fff" /></TouchableOpacity>
                 <View style={s.row}>
                   <TouchableOpacity style={s.chip} onPress={() => { if (loggedIn) { setLoggedIn(false); setTab('auth'); } else { setTab('auth'); } }}><Text style={s.capW}>{loggedIn ? 'خروج' : 'دخول'}</Text></TouchableOpacity>
                   <TouchableOpacity style={s.iconBtn} onPress={() => { setOpenedChatFriend(null); setTab('msgs'); }}><Ionicons name="chatbubble-ellipses-outline" size={18} color="#fff" /></TouchableOpacity>
@@ -380,9 +383,63 @@ export default function App() {
 
       <Modal visible={editOpen} transparent animationType="fade"><View style={s.backdrop}><View style={s.modal}><Text style={s.h1}>تعديل الملف</Text><TextInput style={[s.input, s.mb10]} value={dName} onChangeText={setDName} placeholder="الاسم" placeholderTextColor="#71717a" /><TextInput style={[s.input, s.mb10]} value={dBio} onChangeText={setDBio} placeholder="السيرة الذاتية" placeholderTextColor="#71717a" /><View style={s.row}><TouchableOpacity style={[s.pubBtn, s.grayBtn]} onPress={() => setEditOpen(false)}><Text style={s.boldW}>إلغاء</Text></TouchableOpacity><TouchableOpacity style={s.pubBtn} onPress={() => { if (dName.trim()) setName(dName.trim()); setBio(dBio.trim()); setEditOpen(false); }}><Text style={s.boldW}>حفظ</Text></TouchableOpacity></View></View></View></Modal>
       <Modal visible={!!story} transparent animationType="fade"><View style={s.backdrop}><View style={s.modal}><Text style={s.h1}>{story?.name}</Text><Text style={[s.bodyTxt, s.mb10]}>{story?.status}</Text><TouchableOpacity style={s.pubBtn} onPress={() => setStory(null)}><Text style={s.boldW}>إغلاق</Text></TouchableOpacity></View></View></Modal>
+          <Modal visible={menuOpen} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'85%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>setMenuOpen(false)}><Text style={s.capW}>إغلاق</Text></TouchableOpacity><Text style={s.h1}>قائمة الملف الشخصي</Text></View><ScrollView showsVerticalScrollIndicator={false}>{TANRA_MENU.map((sec,i)=>(<View key={i} style={s.mb10}>{!!sec.title&&<Text style={[s.muted,s.mb10]}>{sec.title}</Text>}{sec.items.map(it=>(<TouchableOpacity key={it.id} style={[s.card,s.rowBetween,{marginBottom:6,padding:10}]} onPress={()=>{if(it.openSet){setMenuOpen(false);setSettingsOpen(true);}else{setNoteModal({t:it.label,d:it.info});}}}><Ionicons name="chevron-back" size={16} color="#a1a1aa"/><View style={s.row}><Text style={s.boldW}>{it.label}</Text><Ionicons name={it.icon} size={18} color="#a855f7"/></View></TouchableOpacity>))}</View>))}</ScrollView></View></View></Modal>
+      <Modal visible={settingsOpen} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'88%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>{setSettingsOpen(false);setMenuOpen(true);}}><Text style={s.capW}>رجوع</Text></TouchableOpacity><Text style={s.h1}>الإعدادات والخصوصية</Text></View><ScrollView showsVerticalScrollIndicator={false}>{TANRA_SETTINGS.map((sec,i)=>(<View key={i} style={s.mb10}>{!!sec.title&&<Text style={[s.muted,s.mb10]}>{sec.title}</Text>}{sec.items.map(it=>(<TouchableOpacity key={it.id} style={[s.card,s.rowBetween,{marginBottom:6,padding:10}]} onPress={()=>{if(it.act==='lo'){setSettingsOpen(false);setLoggedIn(false);setTab('auth');}else if(it.act==='sw'){setSettingsOpen(false);setAuthMode('login');setTab('auth');}else{setNoteModal({t:it.label,d:it.info});}}}><Ionicons name="chevron-back" size={16} color="#a1a1aa"/><View style={s.row}><Text style={s.boldW}>{it.label}</Text><Ionicons name={it.icon} size={18} color="#a855f7"/></View></TouchableOpacity>))}</View>))}</ScrollView></View></View></Modal>
+      <Modal visible={!!noteModal} transparent animationType="fade"><View style={s.backdrop}><View style={s.modal}><Text style={s.h1}>{noteModal?.t}</Text><Text style={[s.bodyTxt,s.mb10]}>{noteModal?.d}</Text><TouchableOpacity style={s.pubBtn} onPress={()=>setNoteModal(null)}><Text style={s.boldW}>حسناً</Text></TouchableOpacity></View></View></Modal>
     </SafeAreaView>
   );
 }
+
+const TANRA_MENU = [
+  { title: 'الأصول', items: [{ id: 'm_wallet', label: 'الرصيد', icon: 'wallet-outline', info: 'رصيد المحفظة الحالي: 0.00 ر.س' }] },
+  { title: 'الأدوات الشخصية', items: [
+    { id: 'm_act', label: 'مركز الأنشطة', icon: 'time-outline', info: 'سجل تفاعلاتك ونشاطك على TANRA.' },
+    { id: 'm_off', label: 'فيديوهات دون اتصال بالإنترنت', icon: 'cloud-download-outline', info: 'إدارة الفيديوهات المحفوظة للمشاهدة بدون إنترنت.' },
+    { id: 'm_qr', label: 'رمز QR لديك', icon: 'qr-code-outline', info: 'رمز QR الخاص بحسابك للمشاركة السريعة.' },
+  ]},
+  { title: 'أدوات الإبداع والأعمال', items: [
+    { id: 'm_st', label: 'TANRA Studio', icon: 'stats-chart-outline', info: 'أدوات التحليل وإدارة المحتوى.' },
+    { id: 'm_pr', label: 'الترويج', icon: 'flame-outline', info: 'تعزيز وصول منشوراتك.' },
+  ]},
+  { title: '', items: [{ id: 'm_set', label: 'الإعدادات والخصوصية', icon: 'settings-outline', openSet: true }] },
+];
+
+const TANRA_SETTINGS = [
+  { title: '', items: [
+    { id: 's_cp', label: 'تفضيلات المحتوى', icon: 'videocam-outline', info: 'تخصيص اهتمامات المحتوى.' },
+    { id: 's_st', label: 'الوقت والرفاهية', icon: 'hourglass-outline', info: 'إدارة وقت استخدام التطبيق.' },
+    { id: 's_fp', label: 'ربط الحسابات للعائلة', icon: 'home-outline', info: 'إعدادات الربط العائلي.' },
+  ]},
+  { title: 'الحساب', items: [
+    { id: 's_ac', label: 'الحساب', icon: 'person-outline', info: 'بيانات الحساب والبريد والهاتف.' },
+    { id: 's_pr', label: 'الخصوصية', icon: 'lock-closed-outline', info: 'التحكم في الخصوصية.' },
+    { id: 's_se', label: 'الأمان والأذونات', icon: 'shield-checkmark-outline', info: 'إدارة الأمان والأذونات.' },
+    { id: 's_sh', label: 'مشاركة الملف الشخصي', icon: 'share-social-outline', info: 'مشاركة رابط الملف الشخصي.' },
+  ]},
+  { title: 'المحتوى والعرض', items: [
+    { id: 's_no', label: 'الإشعارات', icon: 'notifications-outline', info: 'إعدادات الإشعارات.' },
+    { id: 's_lv', label: 'LIVE', icon: 'tv-outline', info: 'إعدادات البث المباشر.' },
+    { id: 's_mu', label: 'موسيقى', icon: 'musical-notes-outline', info: 'إعدادات الصوت والموسيقى.' },
+    { id: 's_in', label: 'صندوق الوارد والمراسلة', icon: 'chatbox-ellipses-outline', info: 'إعدادات المراسلة وصندوق الوارد.' },
+    { id: 's_ax', label: 'صلاحية الوصول', icon: 'accessibility-outline', info: 'خيارات تسهيل الوصول.' },
+  ]},
+  { title: 'ذاكرة التخزين المؤقت والبيانات', items: [
+    { id: 's_of', label: 'فيديوهات دون اتصال بالإنترنت', icon: 'cloud-download-outline', info: 'إدارة تنزيلات الأوفلاين.' },
+    { id: 's_fr', label: 'تحرير المساحة', icon: 'trash-outline', info: 'مسح الملفات المؤقتة.' },
+    { id: 's_ds', label: 'توفير البيانات', icon: 'leaf-outline', info: 'تقليل استهلاك البيانات.' },
+    { id: 's_wp', label: 'الخلفية', icon: 'image-outline', info: 'تخصيص الخلفية.' },
+  ]},
+  { title: 'الدعم وحول التطبيق', items: [
+    { id: 's_hp', label: 'مركز المساعدة', icon: 'headset-outline', info: 'الدعم والمساعدة.' },
+    { id: 's_pc', label: 'مركز الخصوصية', icon: 'lock-closed-outline', info: 'سياسة الخصوصية.' },
+    { id: 's_tm', label: 'الشروط والسياسات', icon: 'information-circle-outline', info: 'الشروط والسياسات.' },
+  ]},
+  { title: 'تسجيل الدخول', items: [
+    { id: 's_sw', label: 'تبديل الحساب', icon: 'swap-horizontal-outline', act: 'sw' },
+    { id: 's_lo', label: 'تسجيل الخروج', icon: 'log-out-outline', act: 'lo' },
+  ]},
+];
+
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0e0e10' },
   frame: { flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center', backgroundColor: '#0e0e10' },
