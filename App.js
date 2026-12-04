@@ -67,6 +67,29 @@ export default function App() {
   ]);
   const [viewedUser, setViewedUser] = useState(null);
 
+<View style={[s.card, s.mb10]}>
+  <View style={[s.rowBetween, s.mb10]}>
+    <TouchableOpacity style={s.chip} onPress={() => { setLiveModal({ host: (typeof name !== 'undefined' && name) ? name : 'أنا', title: 'بث مباشر جديد على TANRA', viewers: '1', isOwn: true }); setLiveMsg(''); }}>
+      <Text style={s.capW}>بدء بث</Text>
+    </TouchableOpacity>
+    <View style={s.row}>
+      <Text style={s.boldW}>البث المباشر</Text>
+      <Ionicons name="radio-outline" size={18} color="#ef4444" />
+    </View>
+  </View>
+  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    {TANRA_LIVES.map((lv) => (
+      <TouchableOpacity key={lv.id} style={[s.card, { width: 150, marginRight: 8, padding: 10 }]} onPress={() => { setLiveModal(lv); setLiveMsg(''); }}>
+        <View style={[s.rowBetween, s.mb10]}>
+          <Text style={[s.muted, { color: '#f87171' }]}>{lv.viewers} مشاهد</Text>
+          <Text style={[s.capW, { backgroundColor: '#dc2626', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 }]}>{lv.tag}</Text>
+        </View>
+        <Text style={[s.boldW, s.mb10]} numberOfLines={1}>{lv.host}</Text>
+        <Text style={s.muted} numberOfLines={2}>{lv.title}</Text>
+      </TouchableOpacity>
+    ))}
+  </ScrollView>
+</View>
   const savedList = useMemo(() => posts.filter((p) => p.saved), [posts]);
   const shownPosts = useMemo(() => {
     if (filter === 'saved') return savedList;
