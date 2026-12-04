@@ -61,6 +61,14 @@ export default function App() {
   const [noteModal, setNoteModal] = useState(null);
   const [liveModal, setLiveModal] = useState(null);
   const [liveMsg, setLiveMsg] = useState('');
+  const [liveTitleInput, setLiveTitleInput] = useState('');
+  const [liveMode, setLiveMode] = useState('camera');
+  const [liveCamFront, setLiveCamFront] = useState(true);
+  const [liveBeauty, setLiveBeauty] = useState(true);
+  const [liveEffects, setLiveEffects] = useState(false);
+  const [liveStarted, setLiveStarted] = useState(false);
+  const [liveChatList, setLiveChatList] = useState(['مرحباً بالجميع في بث TANRA المباشر!', 'أهلاً وسهلاً 👋']);
+  const [liveNotice, setLiveNotice] = useState('تابع التقدم واحصل على تجربة البث الكاملة');
   const [liveComments, setLiveComments] = useState([
     { id: 'c1', user: 'سارة', text: 'بث رائع جداً!' },
     { id: 'c2', user: 'خالد', text: 'أهلاً بالجميع في TANRA' },
@@ -419,7 +427,110 @@ export default function App() {
           <Modal visible={menuOpen} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'85%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>setMenuOpen(false)}><Text style={s.capW}>إغلاق</Text></TouchableOpacity><Text style={s.h1}>قائمة الملف الشخصي</Text></View><ScrollView showsVerticalScrollIndicator={false}>{TANRA_MENU.map((sec,i)=>(<View key={i} style={s.mb10}>{!!sec.title&&<Text style={[s.muted,s.mb10]}>{sec.title}</Text>}{sec.items.map(it=>(<TouchableOpacity key={it.id} style={[s.card,s.rowBetween,{marginBottom:6,padding:10}]} onPress={()=>{if(it.openSet){setMenuOpen(false);setSettingsOpen(true);}else{setNoteModal({t:it.label,d:it.info});}}}><Ionicons name="chevron-back" size={16} color="#a1a1aa"/><View style={s.row}><Text style={s.boldW}>{it.label}</Text><Ionicons name={it.icon} size={18} color="#a855f7"/></View></TouchableOpacity>))}</View>))}</ScrollView></View></View></Modal>
       <Modal visible={settingsOpen} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'88%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>{setSettingsOpen(false);setMenuOpen(true);}}><Text style={s.capW}>رجوع</Text></TouchableOpacity><Text style={s.h1}>الإعدادات والخصوصية</Text></View><ScrollView showsVerticalScrollIndicator={false}>{TANRA_SETTINGS.map((sec,i)=>(<View key={i} style={s.mb10}>{!!sec.title&&<Text style={[s.muted,s.mb10]}>{sec.title}</Text>}{sec.items.map(it=>(<TouchableOpacity key={it.id} style={[s.card,s.rowBetween,{marginBottom:6,padding:10}]} onPress={()=>{if(it.act==='lo'){setSettingsOpen(false);setLoggedIn(false);setTab('auth');}else if(it.act==='sw'){setSettingsOpen(false);setAuthMode('login');setTab('auth');}else{setNoteModal({t:it.label,d:it.info});}}}><Ionicons name="chevron-back" size={16} color="#a1a1aa"/><View style={s.row}><Text style={s.boldW}>{it.label}</Text><Ionicons name={it.icon} size={18} color="#a855f7"/></View></TouchableOpacity>))}</View>))}</ScrollView></View></View></Modal>
       <Modal visible={!!noteModal} transparent animationType="fade"><View style={s.backdrop}><View style={s.modal}><Text style={s.h1}>{noteModal?.t}</Text><Text style={[s.bodyTxt,s.mb10]}>{noteModal?.d}</Text><TouchableOpacity style={s.pubBtn} onPress={()=>setNoteModal(null)}><Text style={s.boldW}>حسناً</Text></TouchableOpacity></View></View></Modal>
-          <Modal visible={!!liveModal} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'85%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>setLiveModal(null)}><Text style={s.capW}>إغلاق</Text></TouchableOpacity><TouchableOpacity onPress={()=>{const h=liveModal?.host;setLiveModal(null);if(h)openPersonProfile(h,setViewedUser,posts);}}><Text style={s.h1}>{liveModal?.host}</Text></TouchableOpacity></View><Text style={[s.bodyTxt,s.mb10]}>{liveModal?.title}</Text><ScrollView style={{maxHeight:180,marginBottom:10}}>{liveComments.map((cm)=>(<View key={cm.id} style={[s.card,{marginBottom:6,padding:8}]}><Text style={s.boldW}>{cm.user}</Text><Text style={s.bodyTxt}>{cm.text}</Text></View>))}</ScrollView><View style={s.row}><TextInput style={[s.input,{flex:1,marginRight:8}]} placeholder="اكتب تعليقاً في البث..." placeholderTextColor="#71717a" value={liveMsg} onChangeText={setLiveMsg} /><TouchableOpacity style={s.pubBtn} onPress={()=>{if(!liveMsg.trim())return;setLiveComments((prev)=>[...prev,{id:String(Date.now()),user:name||'أنت',text:liveMsg.trim()}]);setLiveMsg('');}}><Text style={s.boldW}>إرسال</Text></TouchableOpacity></View></View></View></Modal>
+<Modal visible={!!liveModal} transparent animationType="slide">
+  <View style={s.backdrop}>
+    <View style={s.card}>
+      <View style={s.rowBetween}>
+        <TouchableOpacity style={s.iconBtn} onPress={() => { setLiveModal(null); setLiveStarted(false); }}>
+          <Ionicons name="close" size={20} color="#fff" />
+        </TouchableOpacity>
+        <View style={s.chip}>
+          <Text style={s.capW}>مكافآت البث المتزايدة</Text>
+        </View>
+        <TouchableOpacity style={s.iconBtn} onPress={() => setLiveMode(liveMode === "camera" ? "game" : "camera")}>
+          <Ionicons name={liveMode === "camera" ? "videocam-outline" : "game-controller-outline"} size={18} color="#fff" />
+        </TouchableOpacity>
+      </View>
+      {!!liveNotice && (
+        <View style={s.card}>
+          <View style={s.rowBetween}>
+            <TouchableOpacity onPress={() => setLiveNotice("")}>
+              <Ionicons name="close" size={16} color="#a1a1aa" />
+            </TouchableOpacity>
+            <Text style={s.muted}>{liveNotice}</Text>
+          </View>
+        </View>
+      )}
+      <View style={s.rowBetween}>
+        <TouchableOpacity style={liveCamFront ? s.chipOn : s.chip} onPress={() => setLiveCamFront(!liveCamFront)}>
+          <Text style={s.capW}>قلب</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={liveBeauty ? s.chipOn : s.chip} onPress={() => setLiveBeauty(!liveBeauty)}>
+          <Text style={s.capW}>تجميل</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={liveEffects ? s.chipOn : s.chip} onPress={() => setLiveEffects(!liveEffects)}>
+          <Text style={s.capW}>المؤثرات</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={s.chip} onPress={() => setLiveChatList((prev) => [...prev, "تم تحديث إعدادات البث"])}>
+          <Text style={s.capW}>الإعدادات</Text>
+        </TouchableOpacity>
+      </View>
+      <View style={s.rowBetween}>
+        <TouchableOpacity style={s.chip} onPress={() => setLiveChatList((prev) => [...prev, "دعم البث المباشر متاح"])}>
+          <Text style={s.capW}>Service+</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={s.chip} onPress={() => setLiveChatList((prev) => [...prev, "تم فتح مجتمع المعجبين"])}>
+          <Text style={s.capW}>مجتمع المعجبين</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={s.chip} onPress={() => setLiveChatList((prev) => [...prev, "تم تفعيل التفاعل المباشر"])}>
+          <Text style={s.capW}>التفاعل</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={s.chip} onPress={() => setLiveChatList((prev) => [...prev, "تم نسخ رابط البث"])}>
+          <Text style={s.capW}>مشاركة</Text>
+        </TouchableOpacity>
+      </View>
+      <Text style={s.muted}>عنوان البث المباشر</Text>
+      <TextInput
+        style={s.input}
+        value={liveTitleInput || (liveModal && liveModal.title) || ""}
+        onChangeText={setLiveTitleInput}
+        placeholder="اكتب عنوان البث المباشر..."
+        placeholderTextColor="#71717a"
+      />
+      <TouchableOpacity
+        style={s.pubBtn}
+        onPress={() => {
+          const nextState = !liveStarted;
+          setLiveStarted(nextState);
+          const t = (liveTitleInput || (liveModal && liveModal.title) || "بث مباشر").trim();
+          setLiveChatList((prev) => [...prev, nextState ? ("🔴 بدأ البث: " + t) : "⏹ تم إنهاء البث"]);
+        }}
+      >
+        <Text style={s.boldW}>{liveStarted ? "البث جارٍ (إيقاف)" : "بدء LIVE"}</Text>
+      </TouchableOpacity>
+      <View style={s.rowBetween}>
+        <TouchableOpacity style={liveMode === "camera" ? s.chipOn : s.chip} onPress={() => setLiveMode("camera")}>
+          <Text style={s.capW}>الكاميرا الخاصة بالجهاز</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={liveMode === "game" ? s.chipOn : s.chip} onPress={() => setLiveMode("game")}>
+          <Text style={s.capW}>ألعاب الهاتف المحمول</Text>
+        </TouchableOpacity>
+      </View>
+      {liveChatList.slice(-3).map((mTxt, idx) => (
+        <Text key={idx} style={s.muted}>{mTxt}</Text>
+      ))}
+      <View style={s.row}>
+        <TextInput
+          style={s.input}
+          value={liveMsg}
+          onChangeText={setLiveMsg}
+          placeholder="أرسل رسالة في البث..."
+          placeholderTextColor="#71717a"
+        />
+        <TouchableOpacity
+          style={s.pubBtn}
+          onPress={() => {
+            if (!liveMsg || !liveMsg.trim()) return;
+            setLiveChatList((prev) => [...prev, liveMsg.trim()]);
+            setLiveMsg("");
+          }}
+        >
+          <Text style={s.boldW}>إرسال</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  </View>
+</Modal>
       <Modal visible={!!viewedUser} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'85%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>setViewedUser(null)}><Text style={s.capW}>إغلاق</Text></TouchableOpacity><Text style={s.h1}>ملف الشخص</Text></View><View style={[s.row,s.mb10]}><View style={[s.bigRing,{justifyContent:'center',alignItems:'center',marginRight:10}]}><Text style={s.bigLet}>{(viewedUser?.name||'م').slice(0,1)}</Text></View><View style={{flex:1}}><Text style={s.pName}>{viewedUser?.name}</Text><Text style={s.muted}>{viewedUser?.bio}</Text></View></View><View style={[s.stats,s.mb10]}><View style={{alignItems:'center'}}><Text style={s.statN}>{viewedUser?.postsCount}</Text><Text style={s.muted}>منشورات</Text></View><View style={{alignItems:'center'}}><Text style={s.statN}>{viewedUser?.followers}</Text><Text style={s.muted}>متابعون</Text></View><View style={{alignItems:'center'}}><Text style={s.statN}>{viewedUser?.following}</Text><Text style={s.muted}>يتابع</Text></View></View><View style={s.row}><TouchableOpacity style={[s.pubBtn,{flex:1,marginRight:8}]} onPress={()=>{setNoteModal({t:'متابعة',d:'تمت متابعة '+(viewedUser?.name||'هذا الحساب')+' بنجاح.'});}}><Text style={s.boldW}>متابعة</Text></TouchableOpacity><TouchableOpacity style={[s.chip,{flex:1,alignItems:'center'}]} onPress={()=>{const target=viewedUser?.name;setViewedUser(null);if(target){setOpenedChatFriend(target);setTab('msgs');}}}><Text style={s.capW}>مراسلة</Text></TouchableOpacity></View></View></View></Modal>
     </SafeAreaView>
   );
