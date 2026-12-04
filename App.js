@@ -59,6 +59,13 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [noteModal, setNoteModal] = useState(null);
+  const [liveModal, setLiveModal] = useState(null);
+  const [liveMsg, setLiveMsg] = useState('');
+  const [liveComments, setLiveComments] = useState([
+    { id: 'c1', user: 'سارة', text: 'بث رائع جداً!' },
+    { id: 'c2', user: 'خالد', text: 'أهلاً بالجميع في TANRA' },
+  ]);
+  const [viewedUser, setViewedUser] = useState(null);
 
   const savedList = useMemo(() => posts.filter((p) => p.saved), [posts]);
   const shownPosts = useMemo(() => {
@@ -386,6 +393,8 @@ export default function App() {
           <Modal visible={menuOpen} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'85%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>setMenuOpen(false)}><Text style={s.capW}>إغلاق</Text></TouchableOpacity><Text style={s.h1}>قائمة الملف الشخصي</Text></View><ScrollView showsVerticalScrollIndicator={false}>{TANRA_MENU.map((sec,i)=>(<View key={i} style={s.mb10}>{!!sec.title&&<Text style={[s.muted,s.mb10]}>{sec.title}</Text>}{sec.items.map(it=>(<TouchableOpacity key={it.id} style={[s.card,s.rowBetween,{marginBottom:6,padding:10}]} onPress={()=>{if(it.openSet){setMenuOpen(false);setSettingsOpen(true);}else{setNoteModal({t:it.label,d:it.info});}}}><Ionicons name="chevron-back" size={16} color="#a1a1aa"/><View style={s.row}><Text style={s.boldW}>{it.label}</Text><Ionicons name={it.icon} size={18} color="#a855f7"/></View></TouchableOpacity>))}</View>))}</ScrollView></View></View></Modal>
       <Modal visible={settingsOpen} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'88%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>{setSettingsOpen(false);setMenuOpen(true);}}><Text style={s.capW}>رجوع</Text></TouchableOpacity><Text style={s.h1}>الإعدادات والخصوصية</Text></View><ScrollView showsVerticalScrollIndicator={false}>{TANRA_SETTINGS.map((sec,i)=>(<View key={i} style={s.mb10}>{!!sec.title&&<Text style={[s.muted,s.mb10]}>{sec.title}</Text>}{sec.items.map(it=>(<TouchableOpacity key={it.id} style={[s.card,s.rowBetween,{marginBottom:6,padding:10}]} onPress={()=>{if(it.act==='lo'){setSettingsOpen(false);setLoggedIn(false);setTab('auth');}else if(it.act==='sw'){setSettingsOpen(false);setAuthMode('login');setTab('auth');}else{setNoteModal({t:it.label,d:it.info});}}}><Ionicons name="chevron-back" size={16} color="#a1a1aa"/><View style={s.row}><Text style={s.boldW}>{it.label}</Text><Ionicons name={it.icon} size={18} color="#a855f7"/></View></TouchableOpacity>))}</View>))}</ScrollView></View></View></Modal>
       <Modal visible={!!noteModal} transparent animationType="fade"><View style={s.backdrop}><View style={s.modal}><Text style={s.h1}>{noteModal?.t}</Text><Text style={[s.bodyTxt,s.mb10]}>{noteModal?.d}</Text><TouchableOpacity style={s.pubBtn} onPress={()=>setNoteModal(null)}><Text style={s.boldW}>حسناً</Text></TouchableOpacity></View></View></Modal>
+          <Modal visible={!!liveModal} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'85%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>setLiveModal(null)}><Text style={s.capW}>إغلاق</Text></TouchableOpacity><TouchableOpacity onPress={()=>{const h=liveModal?.host;setLiveModal(null);if(h)openPersonProfile(h,setViewedUser,posts);}}><Text style={s.h1}>{liveModal?.host}</Text></TouchableOpacity></View><Text style={[s.bodyTxt,s.mb10]}>{liveModal?.title}</Text><ScrollView style={{maxHeight:180,marginBottom:10}}>{liveComments.map((cm)=>(<View key={cm.id} style={[s.card,{marginBottom:6,padding:8}]}><Text style={s.boldW}>{cm.user}</Text><Text style={s.bodyTxt}>{cm.text}</Text></View>))}</ScrollView><View style={s.row}><TextInput style={[s.input,{flex:1,marginRight:8}]} placeholder="اكتب تعليقاً في البث..." placeholderTextColor="#71717a" value={liveMsg} onChangeText={setLiveMsg} /><TouchableOpacity style={s.pubBtn} onPress={()=>{if(!liveMsg.trim())return;setLiveComments((prev)=>[...prev,{id:String(Date.now()),user:name||'أنت',text:liveMsg.trim()}]);setLiveMsg('');}}><Text style={s.boldW}>إرسال</Text></TouchableOpacity></View></View></View></Modal>
+      <Modal visible={!!viewedUser} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'85%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>setViewedUser(null)}><Text style={s.capW}>إغلاق</Text></TouchableOpacity><Text style={s.h1}>ملف الشخص</Text></View><View style={[s.row,s.mb10]}><View style={[s.bigRing,{justifyContent:'center',alignItems:'center',marginRight:10}]}><Text style={s.bigLet}>{(viewedUser?.name||'م').slice(0,1)}</Text></View><View style={{flex:1}}><Text style={s.pName}>{viewedUser?.name}</Text><Text style={s.muted}>{viewedUser?.bio}</Text></View></View><View style={[s.stats,s.mb10]}><View style={{alignItems:'center'}}><Text style={s.statN}>{viewedUser?.postsCount}</Text><Text style={s.muted}>منشورات</Text></View><View style={{alignItems:'center'}}><Text style={s.statN}>{viewedUser?.followers}</Text><Text style={s.muted}>متابعون</Text></View><View style={{alignItems:'center'}}><Text style={s.statN}>{viewedUser?.following}</Text><Text style={s.muted}>يتابع</Text></View></View><View style={s.row}><TouchableOpacity style={[s.pubBtn,{flex:1,marginRight:8}]} onPress={()=>{setNoteModal({t:'متابعة',d:'تمت متابعة '+(viewedUser?.name||'هذا الحساب')+' بنجاح.'});}}><Text style={s.boldW}>متابعة</Text></TouchableOpacity><TouchableOpacity style={[s.chip,{flex:1,alignItems:'center'}]} onPress={()=>{const target=viewedUser?.name;setViewedUser(null);if(target){setOpenedChatFriend(target);setTab('msgs');}}}><Text style={s.capW}>مراسلة</Text></TouchableOpacity></View></View></View></Modal>
     </SafeAreaView>
   );
 }
@@ -439,6 +448,28 @@ const TANRA_SETTINGS = [
     { id: 's_lo', label: 'تسجيل الخروج', icon: 'log-out-outline', act: 'lo' },
   ]},
 ];
+
+
+const TANRA_LIVES = [
+  { id: 'l1', host: 'فؤاد', title: 'دردشة تقنية ومباشر TANRA', viewers: '148', tag: 'مباشر' },
+  { id: 'l2', host: 'سارة', title: 'جولة سريعة وأسئلة المجتمع', viewers: '92', tag: 'مباشر' },
+  { id: 'l3', host: 'خالد', title: 'مشاركة أفكار ومشاريع جديدة', viewers: '64', tag: 'مباشر' },
+];
+
+function openPersonProfile(personName, setViewedUser, posts) {
+  const cleanName = (personName || 'مستخدم TANRA').trim();
+  const userPosts = Array.isArray(posts)
+    ? posts.filter((p) => (p.author || p.name || p.user) === cleanName)
+    : [];
+  setViewedUser({
+    name: cleanName,
+    bio: 'عضو في مجتمع TANRA • يتفاعل ويشارك اللحظات',
+    postsCount: userPosts.length > 0 ? userPosts.length : 3,
+    followers: '1.2K',
+    following: '184',
+    posts: userPosts,
+  });
+}
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0e0e10' },
