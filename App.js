@@ -196,7 +196,7 @@ export default function App() {
   const card = (p) => (
     <View key={p.id} style={s.card}>
       <View style={s.rowBetween}>
-        <View style={s.row}><View style={s.miniAv}><Text style={s.boldW}>{p.avatar}</Text></View><View><Text style={s.boldW}>{p.author}</Text><Text style={s.muted}>{p.handle}</Text></View></View>
+        <View style={s.row}><View style={s.miniAv}><Text style={s.boldW}>{p.avatar}</Text></View><View><TouchableOpacity onPress={() => openPersonProfile(p.author, setViewedUser, typeof posts !== 'undefined' ? posts : [])}><Text style={s.boldW}>{p.author}</Text></TouchableOpacity><Text style={s.muted}>{p.handle}</Text></View></View>
         <Ionicons name="ellipsis-horizontal" size={18} color="#a1a1aa" />
       </View>
       <Text style={s.bodyTxt}>{p.text}</Text>
@@ -249,7 +249,7 @@ export default function App() {
                 {STORIES.map((st) => (
                   <TouchableOpacity key={st.id} style={s.story} onPress={() => setStory(st)}>
                     <View style={s.ring}><Text style={s.boldW}>{st.letter}</Text></View>
-                    <Text style={s.cap}>{st.name}</Text>
+                    <TouchableOpacity onPress={() => openPersonProfile(st.name, setViewedUser, typeof posts !== 'undefined' ? posts : [])}><Text style={s.cap}>{st.name}</Text></TouchableOpacity>
                   </TouchableOpacity>
                 ))}
               </ScrollView>
@@ -280,7 +280,7 @@ export default function App() {
               <Text style={s.h1}>الأصدقاء</Text>
               {friends.map((f) => (
                 <View key={f.id} style={[s.card, s.rowBetween]}>
-                  <View><Text style={s.boldW}>{f.name}</Text><Text style={s.muted}>{f.handle}</Text></View>
+                  <View><TouchableOpacity onPress={() => openPersonProfile(f.name, setViewedUser, typeof posts !== 'undefined' ? posts : [])}><Text style={s.boldW}>{f.name}</Text></TouchableOpacity><Text style={s.muted}>{f.handle}</Text></View>
                   <View style={s.row}>
                     <TouchableOpacity style={s.chip} onPress={() => openFriendChat(f.name)}><Text style={s.capW}>دردشة</Text></TouchableOpacity>
                     <TouchableOpacity style={[s.pubBtn, f.follow && s.grayBtn]} onPress={() => toggleFollow(f.id)}><Text style={s.boldW}>{f.follow ? 'متابَع' : 'متابعة'}</Text></TouchableOpacity>
@@ -298,9 +298,9 @@ export default function App() {
                 return (
                   <TouchableOpacity key={f.id} style={[s.card, s.rowBetween]} onPress={() => setOpenedChatFriend(f.name)}>
                     <View style={s.row}>
-                      <View style={s.miniAv}><Text style={s.boldW}>{f.name[0]}</Text></View>
+                      <View style={s.miniAv}><TouchableOpacity onPress={() => openPersonProfile(f.name[0], setViewedUser, typeof posts !== 'undefined' ? posts : [])}><Text style={s.boldW}>{f.name[0]}</Text></TouchableOpacity></View>
                       <View>
-                        <Text style={s.boldW}>{f.name}</Text>
+                        <TouchableOpacity onPress={() => openPersonProfile(f.name, setViewedUser, typeof posts !== 'undefined' ? posts : [])}><Text style={s.boldW}>{f.name}</Text></TouchableOpacity>
                         <Text style={s.muted}>{last ? last.body : 'اضغط لبدء الدردشة'}</Text>
                       </View>
                     </View>
@@ -322,7 +322,7 @@ export default function App() {
               </View>
               {currentThread.map((m) => (
                 <View key={m.id} style={s.card}>
-                  <View style={s.rowBetween}><Text style={s.boldW}>{m.sender}</Text><Text style={s.muted}>{m.time}</Text></View>
+                  <View style={s.rowBetween}><TouchableOpacity onPress={() => openPersonProfile(m.sender, setViewedUser, typeof posts !== 'undefined' ? posts : [])}><Text style={s.boldW}>{m.sender}</Text></TouchableOpacity><Text style={s.muted}>{m.time}</Text></View>
                   <Text style={s.bodyTxt}>{m.body}</Text>
                 </View>
               ))}
@@ -377,7 +377,7 @@ export default function App() {
             <ScrollView style={{ maxHeight: 180, marginBottom: 10 }}>
               {(activeCommentPost?.comments || []).map((c) => (
                 <View key={c.id} style={[s.card, { marginBottom: 6, padding: 8 }]}>
-                  <Text style={s.boldW}>{c.user}</Text>
+                  <TouchableOpacity onPress={() => openPersonProfile(c.user, setViewedUser, typeof posts !== 'undefined' ? posts : [])}><Text style={s.boldW}>{c.user}</Text></TouchableOpacity>
                   <Text style={s.capW}>{c.text}</Text>
                 </View>
               ))}
@@ -412,7 +412,7 @@ export default function App() {
       </Modal>
 
       <Modal visible={editOpen} transparent animationType="fade"><View style={s.backdrop}><View style={s.modal}><Text style={s.h1}>تعديل الملف</Text><TextInput style={[s.input, s.mb10]} value={dName} onChangeText={setDName} placeholder="الاسم" placeholderTextColor="#71717a" /><TextInput style={[s.input, s.mb10]} value={dBio} onChangeText={setDBio} placeholder="السيرة الذاتية" placeholderTextColor="#71717a" /><View style={s.row}><TouchableOpacity style={[s.pubBtn, s.grayBtn]} onPress={() => setEditOpen(false)}><Text style={s.boldW}>إلغاء</Text></TouchableOpacity><TouchableOpacity style={s.pubBtn} onPress={() => { if (dName.trim()) setName(dName.trim()); setBio(dBio.trim()); setEditOpen(false); }}><Text style={s.boldW}>حفظ</Text></TouchableOpacity></View></View></View></Modal>
-      <Modal visible={!!story} transparent animationType="fade"><View style={s.backdrop}><View style={s.modal}><Text style={s.h1}>{story?.name}</Text><Text style={[s.bodyTxt, s.mb10]}>{story?.status}</Text><TouchableOpacity style={s.pubBtn} onPress={() => setStory(null)}><Text style={s.boldW}>إغلاق</Text></TouchableOpacity></View></View></Modal>
+      <Modal visible={!!story} transparent animationType="fade"><View style={s.backdrop}><View style={s.modal}><TouchableOpacity onPress={() => openPersonProfile(story?.name, setViewedUser, typeof posts !== 'undefined' ? posts : [])}><Text style={s.h1}>{story?.name}</Text></TouchableOpacity><Text style={[s.bodyTxt, s.mb10]}>{story?.status}</Text><TouchableOpacity style={s.pubBtn} onPress={() => setStory(null)}><Text style={s.boldW}>إغلاق</Text></TouchableOpacity></View></View></Modal>
           <Modal visible={menuOpen} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'85%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>setMenuOpen(false)}><Text style={s.capW}>إغلاق</Text></TouchableOpacity><Text style={s.h1}>قائمة الملف الشخصي</Text></View><ScrollView showsVerticalScrollIndicator={false}>{TANRA_MENU.map((sec,i)=>(<View key={i} style={s.mb10}>{!!sec.title&&<Text style={[s.muted,s.mb10]}>{sec.title}</Text>}{sec.items.map(it=>(<TouchableOpacity key={it.id} style={[s.card,s.rowBetween,{marginBottom:6,padding:10}]} onPress={()=>{if(it.openSet){setMenuOpen(false);setSettingsOpen(true);}else{setNoteModal({t:it.label,d:it.info});}}}><Ionicons name="chevron-back" size={16} color="#a1a1aa"/><View style={s.row}><Text style={s.boldW}>{it.label}</Text><Ionicons name={it.icon} size={18} color="#a855f7"/></View></TouchableOpacity>))}</View>))}</ScrollView></View></View></Modal>
       <Modal visible={settingsOpen} transparent animationType="slide"><View style={s.backdrop}><View style={[s.modal,{maxHeight:'88%'}]}><View style={[s.rowBetween,s.mb10]}><TouchableOpacity style={s.chip} onPress={()=>{setSettingsOpen(false);setMenuOpen(true);}}><Text style={s.capW}>رجوع</Text></TouchableOpacity><Text style={s.h1}>الإعدادات والخصوصية</Text></View><ScrollView showsVerticalScrollIndicator={false}>{TANRA_SETTINGS.map((sec,i)=>(<View key={i} style={s.mb10}>{!!sec.title&&<Text style={[s.muted,s.mb10]}>{sec.title}</Text>}{sec.items.map(it=>(<TouchableOpacity key={it.id} style={[s.card,s.rowBetween,{marginBottom:6,padding:10}]} onPress={()=>{if(it.act==='lo'){setSettingsOpen(false);setLoggedIn(false);setTab('auth');}else if(it.act==='sw'){setSettingsOpen(false);setAuthMode('login');setTab('auth');}else{setNoteModal({t:it.label,d:it.info});}}}><Ionicons name="chevron-back" size={16} color="#a1a1aa"/><View style={s.row}><Text style={s.boldW}>{it.label}</Text><Ionicons name={it.icon} size={18} color="#a855f7"/></View></TouchableOpacity>))}</View>))}</ScrollView></View></View></Modal>
       <Modal visible={!!noteModal} transparent animationType="fade"><View style={s.backdrop}><View style={s.modal}><Text style={s.h1}>{noteModal?.t}</Text><Text style={[s.bodyTxt,s.mb10]}>{noteModal?.d}</Text><TouchableOpacity style={s.pubBtn} onPress={()=>setNoteModal(null)}><Text style={s.boldW}>حسناً</Text></TouchableOpacity></View></View></Modal>
