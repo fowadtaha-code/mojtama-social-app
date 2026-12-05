@@ -1,43 +1,36 @@
 import React, { useEffect, useState, Component, ReactNode } from 'react';
 import { View, Text, ActivityIndicator, StyleSheet, ScrollView } from 'react-native';
-import { supabase } from '../../supabase';
+import { supabase } from '../supabase';
 import LoginScreen from '../screens/LoginScreen';
 import AforaHomeScreen from '../screens/AforaHomeScreen';
 
-interface ErrorBoundaryProps {
+interface Props {
   children: ReactNode;
 }
-
-interface ErrorBoundaryState {
+interface State {
   hasError: boolean;
-  errorMessage: string;
+  errorMsg: string;
   errorStack: string;
 }
 
-class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  constructor(props: ErrorBoundaryProps) {
+class ErrorBoundary extends Component<Props, State> {
+  constructor(props: Props) {
     super(props);
-    this.state = { hasError: false, errorMessage: '', errorStack: '' };
+    this.state = { hasError: false, errorMsg: '', errorStack: '' };
   }
-
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+  static getDerivedStateFromError(error: any): State {
     return {
       hasError: true,
-      errorMessage: error?.message || String(error),
+      errorMsg: error?.message || String(error),
       errorStack: error?.stack || '',
     };
   }
-
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('Home screen crash:', error, errorInfo);
-  }
-
   render() {
     if (this.state.hasError) {
       return (
         <ScrollView style={styles.errorBox} contentContainerStyle={styles.errorContent}>
           <Text style={styles.errorTitle}>حدث خطأ بعد تسجيل الدخول:</Text>
-          <Text style={styles.errorMessage}>{this.state.errorMessage}</Text>
+          <Text style={styles.errorMessage}>{this.state.errorMsg}</Text>
           {!!this.state.errorStack && (
             <Text style={styles.errorStack}>{this.state.errorStack}</Text>
           )}
@@ -54,32 +47,42 @@ export default function AppIndex() {
 
   useEffect(() => {
     let mounted = true;
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!mounted) return;
+        setUser(data?.session?.user ?? null);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setLoading(false);
+      });
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      setUser(data?.session?.user ?? null);
-      setLoading(false);
-    }).catch(() => {
-      if (!mounted) return;
-      setLoading(false);
-    });
-
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!mounted) return;
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
+    let subscription: any = null;
+    try {
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!mounted) return;
+        setUser(session?.user ?? null);
+        setLoading(false);
+      });
+      subscription = data?.subscription;
+    } catch {
+      if (mounted) setLoading(false);
+    }
 
     return () => {
       mounted = false;
-      subscription?.subscription?.unsubscribe();
+      try {
+        subscription?.unsubscribe?.();
+      } catch {}
     };
   }, []);
 
   if (loading) {
     return (
       <View style={styles.loader}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color="#7C3AED" />
       </View>
     );
   }
@@ -121,7 +124,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   errorStack: {
-    color: '#B8B8C7',
+    color: '#BBBBCC',
     fontSize: 12,
   },
 });
