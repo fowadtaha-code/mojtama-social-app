@@ -7,9 +7,9 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../constants/firebase';
+import { supabase } from '../../supabase';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -17,23 +17,43 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
 
+  
+  const showMsg = (title: string, msg: string) => {
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      window.alert(title + ": " + msg);
+    } else {
+      showMsg(title, msg);
+    }
+  };
+
   const handleAuth = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert('تنبيه', 'أدخل البريد الإلكتروني وكلمة المرور');
+      showMsg('تنبيه', 'أدخل البريد الإلكتروني وكلمة المرور');
       return;
     }
 
     setLoading(true);
     try {
-      if (isRegister) {
-        await createUserWithEmailAndPassword(auth, email.trim(), password);
-        Alert.alert('نجاح', 'تم إنشاء الحساب بنجاح');
+      const { data, error } = isRegister
+        ? await supabase.auth.signUp({
+            email: email.trim(),
+            password,
+          })
+        : await supabase.auth.signInWithPassword({
+            email: email.trim(),
+            password,
+          });
+
+      if (error) throw error;
+
+      if (isRegister && !data.session) {
+        showMsg('نجاح', 'يرجى تأكيد بريدك الإلكتروني');
       } else {
-        await signInWithEmailAndPassword(auth, email.trim(), password);
-        Alert.alert('نجاح', 'تم تسجيل الدخول بنجاح');
+        showMsg('نجاح', 'تم تسجيل الدخول بنجاح');
+        
       }
     } catch (error: any) {
-      Alert.alert('خطأ', error.message);
+      showMsg('خطأ', error.message);
     } finally {
       setLoading(false);
     }
@@ -63,7 +83,11 @@ export default function LoginScreen() {
         secureTextEntry
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleAuth} disabled={loading}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={handleAuth}
+        disabled={loading}
+      >
         {loading ? (
           <ActivityIndicator color="#fff" />
         ) : (
@@ -75,7 +99,9 @@ export default function LoginScreen() {
 
       <TouchableOpacity onPress={() => setIsRegister(!isRegister)}>
         <Text style={styles.switchText}>
-          {isRegister ? 'لديك حساب؟ تسجيل الدخول' : 'ليس لديك حساب؟ إنشاء حساب'}
+          {isRegister
+            ? 'ليس لديك حساب؟ إنشاء حساب'
+            : 'لديك حساب؟ تسجيل الدخول'}
         </Text>
       </TouchableOpacity>
     </View>

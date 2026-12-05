@@ -1,40 +1,57 @@
 import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
-import { onAuthStateChanged } from 'firebase/auth';
-
-import { auth } from '../constants/firebase';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import type { User } from '@supabase/supabase-js';
+import { supabase } from '../../supabase';
 import LoginScreen from '../screens/LoginScreen';
 import AforaHomeScreen from '../screens/AforaHomeScreen';
 
-export default function IndexScreen() {
-  const [user, setUser] = useState<any>(null);
+export default function Index() {
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
+    let mounted = true;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      setUser(data.session?.user ?? null);
       setLoading(false);
     });
 
-    return unsubscribe;
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   if (loading) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#A78BFA" />
+      <View style={styles.loader}>
+        <ActivityIndicator size="large" />
       </View>
     );
   }
 
-  return user ? <AforaHomeScreen /> : <LoginScreen />;
+  if (!user) {
+    return <LoginScreen />;
+  }
+
+  return <AforaHomeScreen />;
 }
 
 const styles = StyleSheet.create({
-  loading: {
+  loader: {
     flex: 1,
-    backgroundColor: '#100D1D',
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#100D10',
   },
 });
