@@ -43,7 +43,7 @@ const INITIAL_MESSAGES: Record<string, Message[]> = {
   '2': [{ id: 'm3', sender: 'them', text: 'الواجهة الداكنة جميلة جداً.', time: '04:45 ص' }],
 };
 
-export function WexoHomeScreen() {
+export function AforaHomeScreen() {
   const [users, setUsers] = useState<Friend[]>(INITIAL_FRIENDS);
   const [posts, setPosts] = useState<Post[]>(INITIAL_POSTS);
   const [tab, setTab] = useState<Tab>('home');
@@ -187,3 +187,6 @@ export function WexoHomeScreen() {
   </View>
 );
 }
+
+export const WexoHomeScreen = AforaHomeScreen;
+export default AforaHomeScreen;
