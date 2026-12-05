@@ -1,6 +1,6 @@
 import React, { useEffect, useState, Component, ReactNode } from 'react';
 import { View, Text, ActivityIndicator, StyleSheet, ScrollView } from 'react-native';
-import { supabase } from '../supabase';
+import { supabase } from '../../supabase';
 import LoginScreen from '../screens/LoginScreen';
 import AforaHomeScreen from '../screens/AforaHomeScreen';
 
