@@ -80,7 +80,7 @@ export default function App() {
 
 <View style={[s.card, s.mb10]}>
   <View style={[s.rowBetween, s.mb10]}>
-    <TouchableOpacity style={s.chip} onPress={() => { setLiveModal({ host: (typeof name !== 'undefined' && name) ? name : 'أنا', title: 'بث مباشر جديد على TANRA', viewers: '1', isOwn: true }); setLiveMsg(''); }}>
+          <TouchableOpacity style={s.chip} onPress={function () { handleFriendStoriesPress(0); }}>
       <Text style={s.capW}>بدء بث</Text>
     </TouchableOpacity>
     <View style={s.row}>
@@ -211,7 +211,7 @@ export default function App() {
         <Ionicons name="ellipsis-horizontal" size={18} color="#a1a1aa" />
       </View>
       <Text style={s.bodyTxt}>{p.text}</Text>
-      {p.type !== 'post' && <View style={s.media}><Ionicons name={p.type === 'video' ? 'play-circle' : 'image'} size={28} color="#e9d5ff" /><Text style={s.mediaTxt}>{p.type === 'video' ? 'فيديو' : 'صورة'}</Text></View>}
+      {p.type !== 'post' && <TouchableOpacity style={s.media} onPress={function () { handleFriendVideoPress({ title: (p && p.text) || 'مقتطف سريع من تجربة واجهة TANRA الجديدة', friendName: (p && p.author) || 'سارة المنصور', handle: (p && p.handle) || '@sara_m' }); }}><Ionicons name={p.type === 'video' ? 'play-circle' : 'image'} size={28} color="#e9d5ff" /><Text style={s.mediaTxt}>{p.type === 'video' ? 'فيديو' : 'صورة'}</Text></TouchableOpacity>}
       <View style={s.footRow}>
         <TouchableOpacity onPress={() => toggleSave(p.id)}><Ionicons name={p.saved ? 'bookmark' : 'bookmark-outline'} size={18} color={p.saved ? '#a855f7' : '#a1a1aa'} /></TouchableOpacity>
         <View style={s.row}>
@@ -247,6 +247,30 @@ export default function App() {
       followersList: ['فؤاد @foocow2', 'خالد @khaled_t', 'نورة @noura_k'],
       followingList: ['TANRA الرسمي @tanra_app', 'سارة المنصور @sara_m', 'أحمد الشمري @ahmed_shg'],
     });
+  }
+
+  
+  var tanraFriendStories = [
+    { id: 'fs1', friendName: 'سارة المنصور', handle: '@sara_m', uploadedLabel: 'حمّلها الصديق سارة المنصور', time: 'منذ 10 دقائق', text: 'مقتطف فيديو وحالة جديدة حمّلتها سارة على TANRA ✨' },
+    { id: 'fs2', friendName: 'أحمد الشمري', handle: '@ahmed_shg', uploadedLabel: 'حمّلها الصديق أحمد الشمري', time: 'منذ 25 دقيقة', text: 'لقطة مصورة حمّلها أحمد لأصدقائه في TANRA 🌿' },
+    { id: 'fs3', friendName: 'فؤاد', handle: '@foocow2', uploadedLabel: 'حمّلها الصديق فؤاد', time: 'منذ 40 دقيقة', text: 'مشاركة سريعة حمّلها فؤاد مع الأصدقاء 🔥' },
+  ];
+
+  function handleFriendVideoPress(info) {
+    var d = info || {};
+    setVideoPlayerModal({
+      title: d.title || 'فيديو حمّله أحد الأصدقاء',
+      friendName: d.friendName || 'سارة المنصور',
+      handle: d.handle || '@sara_m',
+      uploadedByFriendText: 'حمّله الصديق: ' + (d.friendName || 'سارة المنصور'),
+      playing: true,
+    });
+  }
+
+  function handleFriendStoriesPress(startIdx) {
+    var idx = typeof startIdx === 'number' ? startIdx : 0;
+    setStoryIndex(idx);
+    setStoriesModal(tanraFriendStories);
   }
 
   return (
@@ -288,7 +312,7 @@ export default function App() {
               <Text style={s.capW}>بث مباشر</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.pubBtn} onPress={addPost}><Text style={s.boldW}>نشر</Text></TouchableOpacity>
-                  <View style={s.row}><TouchableOpacity style={[s.chip, mediaType === 'video' && s.chipOn]} onPress={() => setMediaType(mediaType === 'video' ? 'post' : 'video')}><Text style={s.capW}>فيديو</Text></TouchableOpacity><TouchableOpacity style={[s.chip, mediaType === 'image' && s.chipOn]} onPress={() => setMediaType(mediaType === 'image' ? 'post' : 'image')}><Text style={s.capW}>صورة</Text></TouchableOpacity></View>
+                  <View style={s.row}><TouchableOpacity style={[s.chip, mediaType === 'video' && s.chipOn]} onPress={() => setMediaType(mediaType === 'video' ? 'post' : 'video')}><Text style={s.capW} onPress={function () { handleFriendVideoPress({ title: 'فيديو من الأصدقاء', friendName: 'سارة المنصور', handle: '@sara_m' }); }}>فيديو</Text></TouchableOpacity><TouchableOpacity style={[s.chip, mediaType === 'image' && s.chipOn]} onPress={() => setMediaType(mediaType === 'image' ? 'post' : 'image')}><Text style={s.capW}>صورة</Text></TouchableOpacity></View>
                 </View>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.my10}>
@@ -303,7 +327,8 @@ export default function App() {
             <>
               <Text style={s.h1}>بحث</Text>
               <TextInput style={[s.input, s.mb10]} placeholder="ابحث في المنشورات..." placeholderTextColor="#71717a" value={q} onChangeText={setQ} />
-              {posts.filter((p) => !q.trim() || p.text.includes(q.trim()) || p.author.includes(q.trim())).map(card)}
+              {q.trim().length > 0 && Array.isArray(friends) && friends.filter(function (f) { var s = q.trim().toLowerCase(); return (((f && (f.name || f.title)) || '').toLowerCase().includes(s)) || (((f && f.handle) || '').toLowerCase().includes(s)); }).length > 0 && (<View style={{ marginBottom: 12, gap: 8 }}><Text style={{ color: '#a855f7', fontWeight: '700' }}>نتائج الأصدقاء</Text>{friends.filter(function (f) { var s = q.trim().toLowerCase(); return (((f && (f.name || f.title)) || '').toLowerCase().includes(s)) || (((f && f.handle) || '').toLowerCase().includes(s)); }).map(function (f, i) { var fname = (f && (f.name || f.title)) || 'صديق'; var fhandle = (f && f.handle) || ''; return (<TouchableOpacity key={(f && f.id) || ('fr_' + i)} onPress={function () { if (typeof handleOpenUserProfile === 'function') { handleOpenUserProfile(fname, fhandle); } else if (typeof openPersonProfile === 'function') { openPersonProfile(fname, setViewedUser, posts); } }} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#16161c', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#2c2c38' }}><View><Text style={{ color: '#ffffff', fontWeight: '700' }}>{fname}</Text>{!!fhandle && <Text style={{ color: '#a1a1aa', fontSize: 12 }}>{fhandle}</Text>}</View><Text style={{ color: '#a855f7', fontSize: 12 }}>الملف</Text></TouchableOpacity>); })}</View>)}
+      {posts.filter((p) => !q.trim() || p.text.includes(q.trim()) || p.author.includes(q.trim())).map(card)}
             </>
           )}
           {tab === 'friends' && (
@@ -389,7 +414,7 @@ export default function App() {
                 ))}
               </View>
               <View style={s.grid}>
-                {profileGrid.map((item) => (<TouchableOpacity key={item.id} style={s.tile} onPress={() => setTab('home')}><Text style={s.capW} numberOfLines={3}>{item.text}</Text><Text style={s.muted}>▶ {item.views}</Text></TouchableOpacity>))}
+                {profileGrid.map((item) => (<TouchableOpacity key={item.id} style={s.tile} onPress={function () { handleFriendVideoPress({ title: (item && item.text) || 'منشور وفيديو صديق', friendName: 'سارة المنصور', handle: '@sara_m' }); }}><Text style={s.capW} numberOfLines={3}>{item.text}</Text><Text style={s.muted}>▶ {item.views}</Text></TouchableOpacity>))}
               </View>
             </>
           )}

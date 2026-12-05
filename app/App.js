@@ -1,33 +1,56 @@
-import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView, SafeAreaView } from 'react-native';
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, View, StyleSheet } from "react-native";
+import { supabase } from "./supabase";
+import LoginScreen from "./src/screens/LoginScreen";
+import AforaHomeScreen from "./src/screens/AforaHomeScreen";
 
 export default function App() {
-  const [postText, setPostText] = useState('');
-  const [posts, setPosts] = useState([
-    { id: '1', author: 'أحمد', content: 'أهلاً بك في تطبيق التواصل الاجتماعي الجديد! 🚀', likes: 3 }
-  ]);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const handleAddPost = () => {
-    if (postText.trim() === '') return;
-    setPosts([{ id: Date.now().toString(), author: 'أنت', content: postText, likes: 0 }, ...posts]);
-    setPostText('');
-  };
+  useEffect(() => {
+    let mounted = true;
 
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}><Text style={styles.headerTitle}>مجتمعنا 🌐</Text></View>
-      <View style={styles.inputContainer}>
-        <TextInput style={styles.input} placeholder="بماذا تفكر اليوم؟..." value={postText} onChangeText={setPostText} multiline />
-        <TouchableOpacity style={styles.button} onPress={handleAddPost}><Text style={styles.buttonText}>نشر</Text></TouchableOpacity>
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      setUser(data.session?.user ?? null);
+      setLoading(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  if (loading) {
+    return (
+      <View style={styles.loader}>
+        <ActivityIndicator size="large" />
       </View>
-      <ScrollView style={styles.feed}>
-        {posts.map((post) => (
-          <View key={post.id} style={styles.postCard}>
-            <Text style={styles.postAuthor}>{post.author}</Text>
-            <Text style={styles.postContent}>{post.content}</Text>
-          </View>
-        ))}
-      </ScrollView>
-    </SafeAreaView>
-  );
+    );
+  }
+
+  if (!user) {
+    return <LoginScreen />;
+  }
+
+  return <AforaHomeScreen />;
 }
+
+const styles = StyleSheet.create({
+  loader: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#100D10",
+  },
+});
