@@ -1,12 +1,20 @@
-
 {
   "extends": "expo/tsconfig.base",
-    "compilerOptions": {
-        "baseUrl": ".",
-            "paths": {
-                  "@/*": ["./app/src/*"]
-                      },
-                          "ignoreDeprecations": "6.0"
-                            }
-                            }
-                            
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@/assets/*": [
+        "./assets/*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ]
+}

@@ -1,36 +1,42 @@
-
 {
   "expo": {
-      "name": "TANRA",
-          "slug": "mojtama-social-app",
-          "scheme": "tanra",
-              "version": "1.0.0",
-                  "orientation": "portrait",
-                      "icon": "./AFORA_app_icon_512x512.png",
-                          "userInterfaceStyle": "dark",
-                              "backgroundColor": "#090612",
-                                  "splash": {
-                                        "backgroundColor": "#090612",
-                                              "resizeMode": "contain"
-                                                  },
-                                                      "web": {
-                                                            "bundler": "metro",
-                                                                  "name": "TANRA",
-                                                                        "shortName": "TANRA",
-                                                                              "themeColor": "#090612",
-                                                                                    "backgroundColor": "#090612"
-                                                                                        },
-                                                                                            "android": {
-                                                                                                  "package": "com.fowad123.mojtama",
-                                                                                                        "versionCode": 16,
-                                                                                                              "icon": "./AFORA_app_icon_512x512.png"
-                                                                                                                  },
-                                                                                                                      "extra": {
-                                                                                                                            "eas": {
-                                                                                                                                    "projectId": "ae4f274b-1a49-4a71-9956-70c"
-                                                                                                                                          },
-                                                                                                                                                "owner": "fowad123"
-                                                                                                                                                    }
-                                                                                                                                                      }
-                                                                                                                                                      }
-                                                                                                                                                      
+    "name": "mojtama-social-app",
+    "slug": "mojtama-social-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "mojtamasocialapp",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/expo.icon"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "server",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#208AEF",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
