@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
-  Platform,
 } from 'react-native';
 import { supabase } from '../../supabase';
 
@@ -17,18 +16,9 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
 
-  
-  const showMsg = (title: string, msg: string) => {
-    if (Platform.OS === "web" && typeof window !== "undefined") {
-      window.alert(title + ": " + msg);
-    } else {
-      showMsg(title, msg);
-    }
-  };
-
   const handleAuth = async () => {
     if (!email.trim() || !password.trim()) {
-      showMsg('تنبيه', 'أدخل البريد الإلكتروني وكلمة المرور');
+      Alert.alert('تنبيه', 'يرجى إدخال البريد الإلكتروني وكلمة المرور');
       return;
     }
 
@@ -47,13 +37,10 @@ export default function LoginScreen() {
       if (error) throw error;
 
       if (isRegister && !data.session) {
-        showMsg('نجاح', 'يرجى تأكيد بريدك الإلكتروني');
-      } else {
-        showMsg('نجاح', 'تم تسجيل الدخول بنجاح');
-        
+        Alert.alert('نجاح', 'تم إنشاء الحساب! يرجى تأكيد بريدك الإلكتروني.');
       }
     } catch (error: any) {
-      showMsg('خطأ', error.message);
+      Alert.alert('خطأ', error.message || 'حدث خطأ أثناء المصادقة');
     } finally {
       setLoading(false);
     }
@@ -62,7 +49,9 @@ export default function LoginScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.logo}>TANRA</Text>
-      <Text style={styles.subtitle}>مرحباً بك في مجتمع TANRA</Text>
+      <Text style={styles.subtitle}>
+        {isRegister ? 'إنشاء حساب جديد' : 'تسجيل الدخول للمتابعة'}
+      </Text>
 
       <TextInput
         style={styles.input}
@@ -92,7 +81,7 @@ export default function LoginScreen() {
           <ActivityIndicator color="#fff" />
         ) : (
           <Text style={styles.buttonText}>
-            {isRegister ? 'إنشاء حساب' : 'تسجيل الدخول'}
+            {isRegister ? 'إنشاء حساب' : 'دخول'}
           </Text>
         )}
       </TouchableOpacity>
@@ -100,8 +89,8 @@ export default function LoginScreen() {
       <TouchableOpacity onPress={() => setIsRegister(!isRegister)}>
         <Text style={styles.switchText}>
           {isRegister
-            ? 'ليس لديك حساب؟ إنشاء حساب'
-            : 'لديك حساب؟ تسجيل الدخول'}
+            ? 'لديك حساب بالفعل؟ تسجيل الدخول'
+            : 'ليس لديك حساب؟ إنشاء حساب جديد'}
         </Text>
       </TouchableOpacity>
     </View>
@@ -111,37 +100,41 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#100D1D',
+    backgroundColor: '#100010',
     justifyContent: 'center',
-    padding: 25,
+    padding: 24,
   },
   logo: {
-    color: '#A78BFA',
-    fontSize: 42,
+    fontSize: 38,
     fontWeight: 'bold',
+    color: '#fff',
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
+    letterSpacing: 3,
   },
   subtitle: {
-    color: '#fff',
-    fontSize: 17,
+    fontSize: 16,
+    color: '#bbb',
     textAlign: 'center',
-    marginBottom: 35,
+    marginBottom: 32,
   },
   input: {
-    backgroundColor: '#241E35',
+    backgroundColor: '#1e1024',
     color: '#fff',
-    padding: 16,
     borderRadius: 12,
-    marginBottom: 15,
+    padding: 15,
+    marginBottom: 14,
+    fontSize: 16,
     textAlign: 'right',
+    borderWidth: 1,
+    borderColor: '#3a2045',
   },
   button: {
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#8b5cf6',
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: 8,
   },
   buttonText: {
     color: '#fff',
@@ -149,8 +142,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   switchText: {
-    color: '#C4B5FD',
+    color: '#c4b5fd',
     textAlign: 'center',
-    marginTop: 22,
+    marginTop: 20,
+    fontSize: 14,
   },
 });

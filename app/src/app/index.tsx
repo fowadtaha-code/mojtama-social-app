@@ -1,101 +1,51 @@
-import React, { useEffect, useState, Component, ReactNode } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet, ScrollView } from 'react-native';
+import React, { useState, useEffect } from "react";
+import { View, TouchableOpacity, Text, StyleSheet } from "react-native";
+import React, { useEffect, useState } from 'react';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { supabase } from '../../supabase';
 import LoginScreen from '../screens/LoginScreen';
 import AforaHomeScreen from '../screens/AforaHomeScreen';
 
-interface Props {
-  children: ReactNode;
-}
-interface State {
-  hasError: boolean;
-  errorMsg: string;
-  errorStack: string;
-}
-
-class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
-    super(props);
-    this.state = { hasError: false, errorMsg: '', errorStack: '' };
-  }
-  static getDerivedStateFromError(error: any): State {
-    return {
-      hasError: true,
-      errorMsg: error?.message || String(error),
-      errorStack: error?.stack || '',
-    };
-  }
-  render() {
-    if (this.state.hasError) {
-      return (
-        <ScrollView style={styles.errorBox} contentContainerStyle={styles.errorContent}>
-          <Text style={styles.errorTitle}>حدث خطأ بعد تسجيل الدخول:</Text>
-          <Text style={styles.errorMessage}>{this.state.errorMsg}</Text>
-          {!!this.state.errorStack && (
-            <Text style={styles.errorStack}>{this.state.errorStack}</Text>
-          )}
-        </ScrollView>
-      );
-    }
-    return this.props.children;
-  }
-}
-
-export default function AppIndex() {
-  const [user, setUser] = useState<any>(null);
+export default function IndexScreen() {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [session, setSession] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let mounted = true;
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
-        if (!mounted) return;
-        setUser(data?.session?.user ?? null);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!mounted) return;
-        setLoading(false);
-      });
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setLoading(false);
+    });
 
-    let subscription: any = null;
-    try {
-      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (!mounted) return;
-        setUser(session?.user ?? null);
-        setLoading(false);
-      });
-      subscription = data?.subscription;
-    } catch {
-      if (mounted) setLoading(false);
-    }
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
 
-    return () => {
-      mounted = false;
-      try {
-        subscription?.unsubscribe?.();
-      } catch {}
-    };
+    return () => subscription.unsubscribe();
   }, []);
 
   if (loading) {
     return (
       <View style={styles.loader}>
-        <ActivityIndicator size="large" color="#7C3AED" />
+        <ActivityIndicator size="large" color="#8b5cf6" />
       </View>
     );
   }
 
-  if (!user) {
-    return <LoginScreen />;
+  if (!session && !loggedIn) {
+    return (
+      <View style={{flex:1}}>
+        <LoginScreen onSuccess={() => setLoggedIn(true)} />
+        <TouchableOpacity style={{position:"absolute",bottom:16,right:16,backgroundColor:"#222",paddingVertical:8,paddingHorizontal:12,borderRadius:8,opacity:0.85}} onPress={() => setLoggedIn(true)}>
+          <Text style={{color:"#fff",fontSize:12}}>دخول للمعاينة</Text>
+        </TouchableOpacity>
+      </View>
+    );
   }
 
-  return (
-    <ErrorBoundary>
-      <AforaHomeScreen />
-    </ErrorBoundary>
-  );
+  return <AforaHomeScreen />;
 }
 
 const styles = StyleSheet.create({
@@ -103,28 +53,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#100D10',
-  },
-  errorBox: {
-    flex: 1,
-    backgroundColor: '#100D10',
-  },
-  errorContent: {
-    padding: 20,
-  },
-  errorTitle: {
-    color: '#FF6B6B',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  errorMessage: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    marginBottom: 12,
-  },
-  errorStack: {
-    color: '#BBBBCC',
-    fontSize: 12,
+    backgroundColor: '#100010',
   },
 });

@@ -1,6 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = "https://zrrdowmggokfkuxvuxse.supabase.co";
-const supabaseAnonKey = "sb_publishable_ySYV1HwQSqeN8Oi3WU68fw_2SzsW2Kf";
+const rawUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || ""; const supabaseUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "https://placeholder.supabase.co";
+const supabaseAnonKey = 'ضع_هنا_مفتاح_anon_public';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
