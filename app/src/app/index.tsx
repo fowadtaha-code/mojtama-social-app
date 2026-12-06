@@ -1,3 +1,10 @@
+if (typeof window !== "undefined") {
+  const showErr = (txt) => {
+    document.body.innerHTML = '<pre style="color:#fff;background:#111;padding:16px;white-space:pre-wrap">' + txt + '</pre>';
+  };
+  window.addEventListener("error", (e) => showErr("TANRA_ERR_HOOK: " + (e.message || e.error) + "\n" + (e.error && e.error.stack ? e.error.stack : "")));
+  window.addEventListener("unhandledrejection", (e) => showErr("TANRA_ERR_HOOK: " + (e.reason && e.reason.message ? e.reason.message : e.reason)));
+}
 import React, { useState, useEffect } from "react";
 import { View, TouchableOpacity, Text, StyleSheet, ActivityIndicator, ScrollView } from "react-native";
 import { supabase } from "../../supabase";
