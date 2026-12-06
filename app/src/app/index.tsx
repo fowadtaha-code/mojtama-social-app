@@ -6,6 +6,28 @@ if (typeof window !== "undefined") {
   window.addEventListener("unhandledrejection", (e) => showErr("TANRA_ERR_HOOK: " + (e.reason && e.reason.message ? e.reason.message : e.reason)));
 }
 import React, { useState, useEffect } from "react";
+
+if (typeof window !== "undefined") {
+  const showWebErr = (msg: string) => {
+    try {
+      let box = document.getElementById("tanra-fatal-box");
+      if (!box) {
+        box = document.createElement("pre");
+        box.id = "tanra-fatal-box";
+        box.style.cssText = "position:fixed;inset:0;z-index:999999;background:#100010;color:#ff8080;padding:16px;margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;overflow:auto;";
+        document.body.appendChild(box);
+      }
+      box.textContent += "\n[TANRA WEB ERROR] " + msg;
+    } catch {}
+  };
+  window.addEventListener("error", (e) => {
+    showWebErr((e?.error?.stack || e?.message || String(e)));
+  });
+  window.addEventListener("unhandledrejection", (e: any) => {
+    const r = e?.reason;
+    showWebErr((r?.stack || r?.message || String(r)));
+  });
+}
 import { View, ActivityIndicator, ScrollView, Text, StyleSheet } from "react-native";
 import { supabase } from "../../supabase";
 import LoginScreen from "../screens/LoginScreen";
