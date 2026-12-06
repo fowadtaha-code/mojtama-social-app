@@ -6,7 +6,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("unhandledrejection", (e) => showErr("TANRA_ERR_HOOK: " + (e.reason && e.reason.message ? e.reason.message : e.reason)));
 }
 import React, { useState, useEffect } from "react";
-import { View, TouchableOpacity, Text, StyleSheet, ActivityIndicator, ScrollView } from "react-native";
+import { View, ActivityIndicator, ScrollView, Text, StyleSheet } from "react-native";
 import { supabase } from "../../supabase";
 import LoginScreen from "../screens/LoginScreen";
 import AforaHomeScreen from "../screens/AforaHomeScreen";
@@ -23,15 +23,15 @@ class HomeErrorBoundary extends React.Component<
   static getDerivedStateFromError(error: any) {
     return {
       hasError: true,
-      errorMsg: error?.message ? `${error.name}: ${error.message}\n${error.stack || ""}` : String(error),
+      errorMsg: error?.message ? `${error.name}: ${error.message}` : String(error),
     };
   }
 
   render() {
     if (this.state.hasError) {
       return (
-        <ScrollView style={styles.errorBox} contentContainerStyle={{ padding: 20 }}>
-          <Text style={styles.errorTitle}>حدث خطأ في الشاشة الرئيسية:</Text>
+        <ScrollView contentContainerStyle={styles.errorBox}>
+          <Text style={styles.errorTitle}>حدث خطأ في الشاشة الرئيسية</Text>
           <Text style={styles.errorText}>{this.state.errorMsg}</Text>
         </ScrollView>
       );
@@ -72,12 +72,6 @@ export default function IndexScreen() {
     return (
       <View style={{ flex: 1 }}>
         <LoginScreen onSuccess={() => setLoggedIn(true)} />
-        <TouchableOpacity
-          style={styles.previewBtn}
-          onPress={() => setLoggedIn(true)}
-        >
-          <Text style={styles.previewText}>دخول للمعاينة</Text>
-        </TouchableOpacity>
       </View>
     );
   }
