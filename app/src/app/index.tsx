@@ -1,8 +1,37 @@
 import React, { useState, useEffect } from "react";
-import { View, TouchableOpacity, Text, StyleSheet, ActivityIndicator } from "react-native";
+import { View, TouchableOpacity, Text, StyleSheet, ActivityIndicator, ScrollView } from "react-native";
 import { supabase } from "../../supabase";
 import LoginScreen from "../screens/LoginScreen";
 import AforaHomeScreen from "../screens/AforaHomeScreen";
+
+class HomeErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; errorMsg: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, errorMsg: "" };
+  }
+
+  static getDerivedStateFromError(error: any) {
+    return {
+      hasError: true,
+      errorMsg: error?.message ? `${error.name}: ${error.message}\n${error.stack || ""}` : String(error),
+    };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <ScrollView style={styles.errorBox} contentContainerStyle={{ padding: 20 }}>
+          <Text style={styles.errorTitle}>حدث خطأ في الشاشة الرئيسية:</Text>
+          <Text style={styles.errorText}>{this.state.errorMsg}</Text>
+        </ScrollView>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export default function IndexScreen() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -46,7 +75,11 @@ export default function IndexScreen() {
     );
   }
 
-  return <AforaHomeScreen />;
+  return (
+    <HomeErrorBoundary>
+      <AforaHomeScreen />
+    </HomeErrorBoundary>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -68,5 +101,20 @@ const styles = StyleSheet.create({
   previewText: {
     color: "#ffffff",
     fontSize: 12,
+  },
+  errorBox: {
+    flex: 1,
+    backgroundColor: "#100010",
+  },
+  errorTitle: {
+    color: "#ff6b6b",
+    fontSize: 16,
+    fontWeight: "bold",
+    marginBottom: 12,
+  },
+  errorText: {
+    color: "#ffffff",
+    fontSize: 12,
+    fontFamily: "monospace",
   },
 });
